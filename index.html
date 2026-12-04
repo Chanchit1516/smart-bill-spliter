@@ -1,0 +1,2858 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>หารค่าอาหารอัจฉริยะ - Smart Bill Splitter</title>
+    <style>
+        /* 100% Inline CSS - Zero External Dependencies, Optimized for iOS Edge & Safari (file:// & https://) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-light: #94a3b8;
+            --border-color: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-soft: #eef2ff;
+            --line-green: #06c755;
+            --line-green-dark: #05b34c;
+            --danger: #e11d48;
+            --warning: #d97706;
+            --success: #059669;
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Thonburi", "Sarabun", "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 96px;
+        }
+
+        /* 16px font-size prevents iOS Safari/Edge auto-zoom on input focus */
+        input, button, select, textarea {
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            touch-action: manipulation;
+        }
+
+        /* Sticky Header */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .js-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--warning);
+            background: #fef3c7;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .js-status-pill.active {
+            color: #065f46;
+            background: #d1fae5;
+        }
+
+        .header-total-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .header-total-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .header-total-val {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* Main Single-Column Mobile-First Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .card-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-pill {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* 3-Mode OCR Tabs */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 13px;
+            gap: 4px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-tab {
+            padding: 9px 5px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            line-height: 1.25;
+        }
+
+        .mode-tab.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        }
+
+        .mode-tab-sub {
+            font-size: 10px;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        /* Config Panels */
+        .api-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        .api-box-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .api-box-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            flex-shrink: 0;
+        }
+
+        .api-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .api-input-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .api-input-wrap {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 10px 38px 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            outline: none;
+        }
+
+        .api-input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-eye {
+            position: absolute;
+            right: 4px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .btn-save-key {
+            padding: 0 14px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Clean Semantic Label Upload Area (Works 100% natively on iOS Edge & Safari) */
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: var(--radius-lg);
+            background: var(--bg-subtle);
+            padding: 18px 14px;
+            text-align: center;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .upload-zone.drag-active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            border-radius: 13px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .upload-btn:active {
+            transform: scale(0.98);
+            background: var(--primary-dark);
+        }
+
+        .upload-hint {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        /* Live Text Paste Area */
+        .livetext-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-lg);
+            padding: 14px;
+        }
+
+        .livetext-textarea {
+            width: 100%;
+            min-height: 135px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 11px;
+            background: #ffffff;
+            color: var(--text-main);
+            resize: vertical;
+            outline: none;
+            margin-top: 8px;
+            margin-bottom: 10px;
+            line-height: 1.45;
+        }
+
+        .livetext-textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .livetext-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-parse-livetext {
+            flex: 1;
+            padding: 13px 16px;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22);
+        }
+
+        .btn-parse-livetext:active {
+            transform: scale(0.98);
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3.5px solid #e0e7ff;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-track {
+            width: 100%;
+            max-width: 280px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px auto 4px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4);
+            transition: width 0.2s ease;
+        }
+
+        /* Step-by-step Status Banner */
+        .status-banner {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.45;
+        }
+
+        .status-banner.info {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #3730a3;
+        }
+
+        .status-banner.success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .status-banner.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        /* Receipt Preview Bar */
+        .receipt-bar {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .receipt-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .receipt-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .receipt-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .link-btn {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 2px;
+            display: inline-block;
+        }
+
+        .btn-secondary-sm {
+            font-size: 13px;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #334155;
+            padding: 9px 13px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* People Count Stepper */
+        .stepper {
+            display: inline-flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            gap: 4px;
+        }
+
+        .stepper-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: #fff;
+            color: #334155;
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+
+        .stepper-btn:active {
+            transform: scale(0.94);
+        }
+
+        .stepper-input {
+            width: 44px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-weight: 800;
+            color: var(--primary);
+            outline: none;
+        }
+
+        .stepper-unit {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding-right: 6px;
+        }
+
+        /* People Name Grid */
+        .people-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .person-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            left: 11px;
+            pointer-events: none;
+        }
+
+        .person-name-input {
+            width: 100%;
+            padding: 10px 32px 10px 27px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 11px;
+            outline: none;
+        }
+
+        .person-name-input:focus {
+            background: #fff;
+            border-color: var(--primary);
+        }
+
+        .remove-person-btn {
+            position: absolute;
+            right: 4px;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-person-btn:active {
+            color: var(--danger);
+            background: #ffe4e6;
+        }
+
+        /* Quick Action Bar */
+        .quick-bar {
+            background: var(--primary-soft);
+            border: 1px solid #c7d2fe;
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .quick-bar-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: #312e81;
+        }
+
+        .quick-bar-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-chip {
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 13px;
+            border-radius: 10px;
+            background: #fff;
+            border: 1px solid #c7d2fe;
+            color: var(--primary);
+        }
+
+        .btn-chip:active {
+            transform: scale(0.97);
+        }
+
+        .btn-chip-muted {
+            border-color: var(--border-color);
+            color: #475569;
+        }
+
+        /* Section Bar */
+        .section-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2px;
+        }
+
+        .section-title {
+            font-size: 16.5px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .count-pill {
+            font-size: 12.5px;
+            font-weight: 800;
+            background: #e2e8f0;
+            color: #334155;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+
+        .btn-dark {
+            font-size: 13.5px;
+            font-weight: 700;
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 11px;
+        }
+
+        /* Food Items */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .item-card.unassigned {
+            border-color: #fcd34d;
+            background: #fffdf5;
+        }
+
+        .item-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .item-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .item-num {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .item-name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .item-name {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .qty-tag {
+            font-size: 11.5px;
+            font-weight: 800;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 1px 7px;
+            border-radius: 5px;
+        }
+
+        .item-meta {
+            font-size: 13px;
+            margin-top: 3px;
+            font-weight: 700;
+        }
+
+        .meta-ok { color: var(--success); }
+        .meta-warn { color: var(--warning); }
+
+        .item-right {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .item-price {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-right: 4px;
+        }
+
+        .icon-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .icon-action:active {
+            background: #f1f5f9;
+        }
+
+        /* Person Toggle Chips */
+        .person-toggles {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+        }
+
+        .toggle-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: #475569;
+            font-size: 14px;
+            font-weight: 700;
+            min-width: 0;
+        }
+
+        .toggle-pill:active {
+            transform: scale(0.97);
+        }
+
+        .toggle-pill.selected {
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+        }
+
+        .pill-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .pill-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .pill-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pill-check {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1.5px solid #cbd5e1;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .toggle-pill.selected .pill-check {
+            border-color: rgba(255,255,255,0.85);
+            background: rgba(255,255,255,0.22);
+        }
+
+        .item-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .mini-link {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .mini-link.clear {
+            color: var(--text-muted);
+        }
+
+        /* Alerts */
+        .alert-box {
+            border-radius: var(--radius-lg);
+            padding: 13px 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .alert-warn {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #b45309;
+        }
+
+        .alert-ok {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
+            align-items: center;
+        }
+
+        /* Summary Cards */
+        .summary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .summary-item {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            background: var(--bg-subtle);
+            overflow: hidden;
+        }
+
+        .summary-row-top {
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .summary-person-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .summary-person-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .summary-person-count {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .summary-person-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .summary-amount {
+            font-size: 16.5px;
+            font-weight: 800;
+        }
+
+        .breakdown-box {
+            background: #fff;
+            padding: 10px 14px 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .breakdown-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #475569;
+            gap: 8px;
+        }
+
+        /* Optional PromptPay / Bank Account Note for LINE Message */
+        .payment-note-box {
+            margin-top: 14px;
+            padding: 11px 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .payment-note-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .payment-note-input {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            outline: none;
+            font-size: 14.5px;
+        }
+
+        .payment-note-input:focus {
+            border-color: var(--primary);
+        }
+
+        .totals-footer {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .total-line.grand {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .btn-line {
+            margin-top: 14px;
+            width: 100%;
+            background: var(--line-green);
+            color: #fff;
+            font-size: 15.5px;
+            font-weight: 800;
+            padding: 14px 16px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(6, 199, 85, 0.25);
+        }
+
+        .btn-line:active {
+            background: var(--line-green-dark);
+            transform: scale(0.99);
+        }
+
+        /* Sticky Mobile Bottom Bar */
+        .mobile-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 16px;
+            z-index: 35;
+            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        .mobile-bar-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .btn-line-sm {
+            background: var(--line-green);
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 800;
+            padding: 11px 14px;
+            border-radius: 11px;
+            flex-shrink: 0;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 11px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 11px 18px;
+            border-radius: 10px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 68px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: #0f172a;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 16px;
+            border-radius: 999px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">หารค่าอาหารอัจฉริยะ</h1>
+                    <p class="brand-sub">Smart Bill Splitter (iOS Ready)</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div id="js-status-pill" class="js-status-pill">⏳ กำลังโหลด...</div>
+                <div class="header-total-row">
+                    <span class="header-total-label">รวม</span>
+                    <span id="header-total" class="header-total-val">0.00 ฿</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <!-- Section 1: 3-Mode Receipt Scanner -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="icon-pill">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+                    </span>
+                    สแกน / นำเข้าใบเสร็จ
+                </h2>
+                <span style="font-size: 11.5px; color: var(--text-light);">เลือกได้ 3 วิธี</span>
+            </div>
+
+            <!-- 3 Mode Tabs -->
+            <div class="mode-tabs" role="tablist">
+                <button type="button" id="tab-gemini" class="mode-tab active" data-action="switch-mode" data-mode="gemini">
+                    <span>✨ Gemini AI</span>
+                    <span class="mode-tab-sub">แม่นยำที่สุด</span>
+                </button>
+                <button type="button" id="tab-tesseract" class="mode-tab" data-action="switch-mode" data-mode="tesseract">
+                    <span>🆓 สแกนฟรี OCR</span>
+                    <span class="mode-tab-sub">ไม่ต้องใช้ Key</span>
+                </button>
+                <button type="button" id="tab-livetext" class="mode-tab" data-action="switch-mode" data-mode="livetext">
+                    <span>📋 วางข้อความ</span>
+                    <span class="mode-tab-sub">iOS Live Text</span>
+                </button>
+            </div>
+
+            <!-- Tab 1 Panel: Gemini AI Vision Config -->
+            <div id="gemini-config-panel" class="api-box">
+                <div class="api-box-top">
+                    <span class="api-box-label">
+                        <span class="status-dot"></span>
+                        Gemini API Key (พร้อมใช้งาน)
+                    </span>
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="api-link">
+                        ขอ Key ฟรี ↗
+                    </a>
+                </div>
+                <div class="api-input-row">
+                    <div class="api-input-wrap">
+                        <input 
+                            type="password" 
+                            id="gemini-api-key-input" 
+                            class="api-input" 
+                            value="AQ.Ab8RN6KHqiIzIavuLwIp0y7DyY1xUTzTR13N16E_mR7j2_KNHQ"
+                            placeholder="วาง API Key ที่นี่"
+                            autocomplete="off"
+                        >
+                        <button type="button" id="toggle-key-vis-btn" class="btn-eye" data-action="toggle-key-vis" aria-label="แสดงหรือซ่อน Key">👁️</button>
+                    </div>
+                    <button type="button" class="btn-save-key" data-action="save-api-key">บันทึก</button>
+                </div>
+            </div>
+
+            <!-- Tab 2 Panel: Tesseract OCR Config -->
+            <div id="tesseract-config-panel" class="api-box hidden" style="background: #f0fdf4; border-color: #bbf7d0;">
+                <p style="font-size: 13px; color: #166534; font-weight: 800;">
+                    ✅ สแกนฟรีในเครื่อง (รองรับ iOS file:// ด้วย Blob Worker)
+                </p>
+                <p style="font-size: 12px; color: #15803d; margin-top: 3px;">
+                    อ่านภาษาไทย+อังกฤษฟรีโดยไม่ต้องใช้ API Key (ครั้งแรกจะโหลดไฟล์ภาษา ~10MB ใช้เวลาสักครู่)
+                </p>
+            </div>
+
+            <!-- Image Upload Zone (Shown for Tab 1 & Tab 2) -->
+            <div id="image-upload-wrapper">
+                <div id="dropzone" class="upload-zone">
+                    <div id="upload-prompt">
+                        <!-- Wrapping <input type="file" style="display:none"> inside <label> guarantees native iOS Edge/Safari Photo Picker popup -->
+                        <label class="upload-btn">
+                            <input type="file" id="receipt-upload-input" accept="image/*" style="display:none;">
+                            📷 เลือกรูป / ถ่ายรูปใบเสร็จ
+                        </label>
+                        <p id="upload-mode-desc" class="upload-hint">
+                            โหมด Gemini AI: ย่อรูปอัตโนมัติและสกัดรายการอาหารพร้อม VAT/Service Charge
+                        </p>
+                    </div>
+
+                    <div id="ocr-loading" class="hidden" style="padding: 6px 0;">
+                        <div class="spinner"></div>
+                        <p id="loading-title" style="font-size: 14.5px; font-weight: 800; color: var(--primary);">กำลังประมวลผลใบเสร็จ...</p>
+                        <p id="loading-sub" style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px;">กรุณารอสักครู่</p>
+                        <div id="tesseract-progress-wrap" class="hidden">
+                            <div class="progress-track">
+                                <div id="tesseract-progress-bar" class="progress-fill"></div>
+                            </div>
+                            <span id="tesseract-progress-pct" style="font-size: 12px; font-weight: 800; color: var(--primary);">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Receipt Thumbnail Preview -->
+                <div id="receipt-preview-bar" class="receipt-bar hidden">
+                    <div class="receipt-info">
+                        <img id="receipt-thumb" src="" alt="ตัวอย่างใบเสร็จ" class="receipt-thumb" data-action="view-receipt-image">
+                        <div style="min-width: 0;">
+                            <div id="receipt-filename" class="receipt-name">receipt.jpg</div>
+                            <button type="button" class="link-btn" data-action="view-receipt-image">
+                                🔍 แตะดูรูปใบเสร็จขยายใหญ่
+                            </button>
+                        </div>
+                    </div>
+                    <label class="btn-secondary-sm">
+                        <input type="file" id="receipt-reupload-input" accept="image/*" style="display:none;">
+                        เปลี่ยนรูป
+                    </label>
+                </div>
+            </div>
+
+            <!-- Tab 3 Panel: iOS Live Text Paste (100% Offline, Free) -->
+            <div id="livetext-panel" class="livetext-box hidden">
+                <p style="font-size: 13px; font-weight: 800; color: var(--text-main);">
+                    📋 วางข้อความจากรูป (iOS Live Text — ฟรี 100% ไม่ต้องใช้เน็ต)
+                </p>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+                    เปิดรูปใบเสร็จในแอป <strong>รูปภาพ (Photos)</strong> บน iPhone > แตะค้างเลือกข้อความรายการและราคา > กดคัดลอก แล้วนำมาวางในช่องด้านล่างนี้:
+                </p>
+                <textarea 
+                    id="livetext-input" 
+                    class="livetext-textarea" 
+                    placeholder="ตัวอย่างการวางข้อความ:&#10;1 แกงเขียวหวานไก่ 60.00&#10;1 ไก่ทอด 25.00&#10;2 น้ำเปล่า 20.00&#10;4 น้ำแข็ง 8.00"
+                ></textarea>
+                <div class="livetext-actions">
+                    <button type="button" class="btn-secondary-sm" data-action="clear-livetext">ล้างข้อความ</button>
+                    <button type="button" class="btn-parse-livetext" data-action="parse-livetext">
+                        ✨ แปลงข้อความเป็นรายการ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Status / Error Banner -->
+            <div id="scan-status-banner" class="status-banner hidden">
+                <span id="scan-status-icon" style="font-size: 16px; flex-shrink: 0;">ℹ️</span>
+                <div id="scan-status-text" style="flex: 1; word-break: break-word;"></div>
+            </div>
+        </section>
+
+        <!-- Section 2: People Count & Names -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="icon-pill">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    จำนวนคนหาร & รายชื่อ
+                </h2>
+
+                <div class="stepper">
+                    <button type="button" class="stepper-btn" data-action="dec-people" aria-label="ลด 1 คน">−</button>
+                    <input 
+                        type="number" 
+                        id="people-count-input" 
+                        class="stepper-input" 
+                        min="1" 
+                        max="30" 
+                        value="4"
+                    >
+                    <span class="stepper-unit">คน</span>
+                    <button type="button" class="stepper-btn" data-action="inc-people" aria-label="เพิ่ม 1 คน">+</button>
+                </div>
+            </div>
+
+            <div id="people-inputs" class="people-grid"></div>
+        </section>
+
+        <!-- Quick Actions -->
+        <div class="quick-bar">
+            <span class="quick-bar-label">ทางลัดทั้งบิล:</span>
+            <div class="quick-bar-btns">
+                <button type="button" class="btn-chip" data-action="select-all-every">
+                    ✓ เลือกทุกคนหารทุกรายการ
+                </button>
+                <button type="button" class="btn-chip btn-chip-muted" data-action="clear-all-selections">
+                    ↺ ล้างที่เลือก
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 3: Food Items List -->
+        <div class="section-bar">
+            <h2 class="section-title">
+                รายการอาหารในบิล
+                <span id="item-count-badge" class="count-pill">0</span>
+            </h2>
+            <button type="button" class="btn-dark" data-action="open-add-modal">
+                + เพิ่มรายการเอง
+            </button>
+        </div>
+
+        <div id="items-container" class="items-list"></div>
+
+        <!-- Alerts -->
+        <div id="unallocated-alert" class="alert-box alert-warn hidden">
+            <span style="font-size: 18px; line-height: 1.2;">⚠️</span>
+            <div>
+                <div style="font-weight: 800;">ยังมียอดที่ไม่ได้เลือกคนหาร!</div>
+                <div style="margin-top: 2px;">
+                    เหลืออีก <strong id="unallocated-count">0</strong> รายการ รวมเป็นเงิน 
+                    <strong id="unallocated-amount" style="text-decoration: underline;">0.00 บาท</strong>
+                </div>
+            </div>
+        </div>
+
+        <div id="allocated-success" class="alert-box alert-ok hidden">
+            <span style="font-size: 16px;">✅</span>
+            <span style="font-weight: 800;">จัดสรรครบทุกรายการแล้ว! ยอดตรงกับบิล 100%</span>
+        </div>
+
+        <!-- Section 4: Per-Person Summary -->
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <span class="icon-pill">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                    </span>
+                    สรุปยอดเรียกเก็บรายบุคคล
+                </h2>
+                <span style="font-size: 11.5px; color: var(--text-light);">แตะชื่อเพื่อดูรายการย่อย</span>
+            </div>
+
+            <div id="summary-cards" class="summary-list"></div>
+
+            <!-- Payment Note / PromptPay Field -->
+            <div class="payment-note-box">
+                <label class="payment-note-label" for="payment-note-input">
+                    💳 ช่องทางโอนเงิน / PromptPay (จะแนบท้ายข้อความส่งเข้า LINE อัตโนมัติ)
+                </label>
+                <input 
+                    type="text" 
+                    id="payment-note-input" 
+                    class="payment-note-input" 
+                    placeholder="เช่น พร้อมเพย์ 081-234-5678 (ชื่อบัญชี...)"
+                >
+            </div>
+
+            <div class="totals-footer">
+                <div class="total-line">
+                    <span>ยอดที่จัดสรรแล้ว</span>
+                    <span id="summary-allocated" style="font-weight: 700; color: var(--text-main);">0.00 ฿</span>
+                </div>
+                <div class="total-line grand">
+                    <span>ยอดรวมทั้งบิล</span>
+                    <span id="summary-grand-total" style="color: var(--primary);">0.00 ฿</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn-line" data-action="copy-summary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                คัดลอกสรุปส่งเข้า LINE
+            </button>
+        </section>
+    </main>
+
+    <!-- Mobile Sticky Bottom Bar -->
+    <div class="mobile-bar">
+        <div class="mobile-bar-inner">
+            <div>
+                <div style="font-size: 12px; color: var(--text-muted);">
+                    จัดสรร <strong id="mobile-allocated" style="color: var(--text-main);">0.00</strong> / <span id="mobile-total">0.00</span> ฿
+                </div>
+                <div id="mobile-status-text" style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">
+                    ยังไม่มีรายการในบิล
+                </div>
+            </div>
+            <button type="button" class="btn-line-sm" data-action="copy-summary">
+                📋 คัดลอกส่งเข้า LINE
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Food Item -->
+    <div id="item-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="card-header" style="margin-bottom: 14px;">
+                <h3 id="modal-title" class="card-title">เพิ่มรายการอาหาร</h3>
+                <button type="button" data-action="close-item-modal" style="font-size: 24px; color: var(--text-muted); padding: 0 8px;">×</button>
+            </div>
+            <form id="item-form">
+                <input type="hidden" id="edit-item-id">
+                <div class="form-group">
+                    <label class="form-label" for="input-item-name">ชื่อรายการอาหาร</label>
+                    <input type="text" id="input-item-name" class="form-control" required placeholder="เช่น ข้าวผัดปู, โค้ก, Service Charge">
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label" for="input-item-qty">จำนวน (หน่วย)</label>
+                        <input type="number" id="input-item-qty" class="form-control" value="1" min="1" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="input-item-price">ราคารวม (บาท)</label>
+                        <input type="number" id="input-item-price" class="form-control" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary-sm" data-action="close-item-modal">ยกเลิก</button>
+                    <button type="submit" class="btn-primary">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Full Receipt Image Viewer -->
+    <div id="image-modal" class="modal-backdrop">
+        <div class="modal-card" style="max-width: 560px; padding: 14px;">
+            <div class="card-header" style="margin-bottom: 10px;">
+                <span class="card-title">🧾 รูปภาพใบเสร็จต้นฉบับ</span>
+                <button type="button" data-action="close-image-modal" style="font-size: 24px; color: var(--text-muted); padding: 0 8px;">×</button>
+            </div>
+            <div style="max-height: 75vh; overflow: auto; text-align: center; background: #f8fafc; border-radius: 12px; padding: 8px;">
+                <img id="image-modal-img" src="" alt="รูปภาพใบเสร็จขยายใหญ่" style="max-width: 100%; height: auto; border-radius: 8px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">แจ้งเตือน</span>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. Safe Storage Wrapper with in-memory fallback (Prevents SecurityError crash on iOS file://)
+            const memoryStorage = {};
+            const safeStorage = {
+                getItem: function (key) {
+                    try {
+                        return window.localStorage.getItem(key);
+                    } catch (e) {
+                        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+                    }
+                },
+                setItem: function (key, value) {
+                    memoryStorage[key] = String(value);
+                    try {
+                        window.localStorage.setItem(key, String(value));
+                    } catch (e) {
+                        // Silently fall back to in-memory storage on restricted file:// origins
+                    }
+                }
+            };
+
+            const STORAGE_KEY_API = 'smart_bill_splitter_gemini_key';
+            const STORAGE_KEY_PAY = 'smart_bill_splitter_payment_note';
+            const DEFAULT_API_KEY = 'AQ.Ab8RN6KHqiIzIavuLwIp0y7DyY1xUTzTR13N16E_mR7j2_KNHQ';
+            const PERSON_COLORS = [
+                '#2563eb', '#059669', '#d97706', '#e11d48', '#7c3aed',
+                '#0891b2', '#ea580c', '#0d9488', '#db2777', '#4f46e5'
+            ];
+
+            function getPersonColor(index) {
+                return PERSON_COLORS[index % PERSON_COLORS.length];
+            }
+
+            // Application State (Default empty items = 0 items, 0.00 THB)
+            let currentOcrMode = 'gemini';
+            let people = [
+                { id: 0, name: 'คนที่ 1' },
+                { id: 1, name: 'คนที่ 2' },
+                { id: 2, name: 'คนที่ 3' },
+                { id: 3, name: 'คนที่ 4' }
+            ];
+            let nextPersonId = 4;
+            let items = [];
+            let expandedPersonId = null;
+            let toastTimer = null;
+
+            function formatMoney(num) {
+                const n = Number(num) || 0;
+                return n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function showToast(message, type) {
+                try {
+                    const toast = document.getElementById('toast');
+                    const icon = document.getElementById('toast-icon');
+                    const msg = document.getElementById('toast-msg');
+                    if (!toast || !icon || !msg) return;
+
+                    msg.textContent = message;
+                    icon.textContent = type === 'err' ? '❌' : type === 'warn' ? '⚠️' : '✅';
+                    toast.classList.add('show');
+
+                    if (toastTimer) clearTimeout(toastTimer);
+                    toastTimer = setTimeout(function () {
+                        toast.classList.remove('show');
+                    }, 3200);
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            function setScanStatus(type, message) {
+                const banner = document.getElementById('scan-status-banner');
+                const icon = document.getElementById('scan-status-icon');
+                const text = document.getElementById('scan-status-text');
+                if (!banner || !icon || !text) return;
+
+                if (!type) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+                banner.className = 'status-banner ' + type;
+                icon.textContent = type === 'error' ? '❌' : type === 'success' ? '✅' : '⏳';
+                text.textContent = message;
+                banner.classList.remove('hidden');
+            }
+
+            // --- API Key & Mode Helpers ---
+            function getActiveApiKey() {
+                const input = document.getElementById('gemini-api-key-input');
+                const inputVal = input ? input.value.trim() : '';
+                if (inputVal) return inputVal;
+                const saved = safeStorage.getItem(STORAGE_KEY_API);
+                return (saved && saved.trim()) ? saved.trim() : DEFAULT_API_KEY;
+            }
+
+            function initSavedSettings() {
+                const savedKey = safeStorage.getItem(STORAGE_KEY_API);
+                const keyToUse = (savedKey && savedKey.trim()) ? savedKey.trim() : DEFAULT_API_KEY;
+                safeStorage.setItem(STORAGE_KEY_API, keyToUse);
+                const keyInput = document.getElementById('gemini-api-key-input');
+                if (keyInput) keyInput.value = keyToUse;
+
+                const savedPay = safeStorage.getItem(STORAGE_KEY_PAY);
+                const payInput = document.getElementById('payment-note-input');
+                if (payInput && savedPay) payInput.value = savedPay;
+            }
+
+            function switchOcrMode(mode) {
+                currentOcrMode = mode;
+                const tabGemini = document.getElementById('tab-gemini');
+                const tabTess = document.getElementById('tab-tesseract');
+                const tabLive = document.getElementById('tab-livetext');
+
+                const panelGemini = document.getElementById('gemini-config-panel');
+                const panelTess = document.getElementById('tesseract-config-panel');
+                const imgUploadWrapper = document.getElementById('image-upload-wrapper');
+                const panelLive = document.getElementById('livetext-panel');
+                const desc = document.getElementById('upload-mode-desc');
+
+                tabGemini.classList.toggle('active', mode === 'gemini');
+                tabTess.classList.toggle('active', mode === 'tesseract');
+                tabLive.classList.toggle('active', mode === 'livetext');
+
+                // Clear stale status banner when switching tabs
+                setScanStatus(null, '');
+
+                if (mode === 'gemini') {
+                    panelGemini.classList.remove('hidden');
+                    panelTess.classList.add('hidden');
+                    imgUploadWrapper.classList.remove('hidden');
+                    panelLive.classList.add('hidden');
+                    desc.textContent = 'โหมด Gemini AI: ย่อรูปอัตโนมัติและสกัดรายการอาหารพร้อม VAT/Service Charge';
+                } else if (mode === 'tesseract') {
+                    panelGemini.classList.add('hidden');
+                    panelTess.classList.remove('hidden');
+                    imgUploadWrapper.classList.remove('hidden');
+                    panelLive.classList.add('hidden');
+                    desc.textContent = 'โหมด Tesseract OCR: สแกนข้อความภาษาไทย+อังกฤษฟรีในเบราว์เซอร์';
+                } else {
+                    panelGemini.classList.add('hidden');
+                    panelTess.classList.add('hidden');
+                    imgUploadWrapper.classList.add('hidden');
+                    panelLive.classList.remove('hidden');
+                }
+            }
+
+            function toggleKeyVisibility() {
+                const input = document.getElementById('gemini-api-key-input');
+                const btn = document.getElementById('toggle-key-vis-btn');
+                if (!input || !btn) return;
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    btn.textContent = '🙈';
+                } else {
+                    input.type = 'password';
+                    btn.textContent = '👁️';
+                }
+            }
+
+            function saveApiKey() {
+                const input = document.getElementById('gemini-api-key-input');
+                if (!input) return;
+                const val = input.value.trim();
+                if (val) {
+                    safeStorage.setItem(STORAGE_KEY_API, val);
+                    showToast('บันทึก Gemini API Key เรียบร้อยแล้ว!', 'ok');
+                } else {
+                    safeStorage.setItem(STORAGE_KEY_API, DEFAULT_API_KEY);
+                    input.value = DEFAULT_API_KEY;
+                    showToast('รีเซ็ตเป็น API Key เริ่มต้นแล้ว', 'ok');
+                }
+            }
+
+            // --- iOS-Safe Image Preparation (Max 1024px, JPEG 0.8, 3s Timeout Fallback) ---
+            function prepareImageSafely(file, maxWidth, quality) {
+                return new Promise(function (resolve, reject) {
+                    const reader = new FileReader();
+
+                    reader.onerror = function () {
+                        reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพจากอุปกรณ์ได้'));
+                    };
+
+                    reader.onload = function (ev) {
+                        const rawDataUrl = ev.target && ev.target.result;
+                        if (!rawDataUrl || typeof rawDataUrl !== 'string') {
+                            reject(new Error('ข้อมูลไฟล์รูปภาพไม่สมบูรณ์'));
+                            return;
+                        }
+
+                        const useRawFallback = function () {
+                            const parts = rawDataUrl.split(',');
+                            const mimeMatch = parts[0].match(/:(.*?);/);
+                            resolve({
+                                dataUrl: rawDataUrl,
+                                base64: parts[1] || '',
+                                mimeType: (mimeMatch && mimeMatch[1]) ? mimeMatch[1] : (file.type || 'image/jpeg')
+                            });
+                        };
+
+                        let finished = false;
+                        const timeoutId = setTimeout(function () {
+                            if (!finished) {
+                                finished = true;
+                                useRawFallback();
+                            }
+                        }, 3000);
+
+                        const img = new Image();
+                        img.onload = function () {
+                            if (finished) return;
+                            clearTimeout(timeoutId);
+                            finished = true;
+                            try {
+                                let w = img.naturalWidth || img.width;
+                                let h = img.naturalHeight || img.height;
+                                if (!w || !h) {
+                                    useRawFallback();
+                                    return;
+                                }
+                                if (w > maxWidth) {
+                                    h = Math.round((h * maxWidth) / w);
+                                    w = maxWidth;
+                                }
+                                const canvas = document.createElement('canvas');
+                                canvas.width = w;
+                                canvas.height = h;
+                                const ctx = canvas.getContext('2d');
+                                if (!ctx) {
+                                    useRawFallback();
+                                    return;
+                                }
+                                ctx.drawImage(img, 0, 0, w, h);
+                                const resizedUrl = canvas.toDataURL('image/jpeg', quality);
+                                resolve({
+                                    dataUrl: resizedUrl,
+                                    base64: resizedUrl.split(',')[1] || '',
+                                    mimeType: 'image/jpeg'
+                                });
+                            } catch (err) {
+                                useRawFallback();
+                            }
+                        };
+
+                        img.onerror = function () {
+                            if (finished) return;
+                            clearTimeout(timeoutId);
+                            finished = true;
+                            useRawFallback();
+                        };
+
+                        img.src = rawDataUrl;
+                    };
+
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // --- Tab 1: Gemini AI Vision (Auto-detects 'AQ.' Vertex Express vs AI Studio Key) ---
+            async function callGeminiVision(base64Data, mimeType, apiKey) {
+                const promptText =
+                    'อ่านรูปภาพใบเสร็จค่าอาหารนี้ แล้วสกัดรายการอาหาร เครื่องดื่ม รวมถึง VAT และ Service Charge ที่เรียกเก็บจริงออกมาเป็น JSON Object\n' +
+                    'รูปแบบที่ต้องการ: {"items": [{"name": "ชื่อเมนู", "qty": 1, "price": 60.00}], "extraPercent": 0}\n' +
+                    'กฎการสกัดข้อมูล:\n' +
+                    '1. ใน array "items" ให้ใส่รายการอาหาร เครื่องดื่ม และหากมี Service Charge หรือ VAT แยกบรรทัดในใบเสร็จ ให้ใส่เป็นรายการใน items ด้วยเลย\n' +
+                    '2. ห้ามดึงบรรทัดยอดรวมย่อย (Subtotal), ยอดรวมสุทธิ (Grand Total / Net Total / ยอดสุทธิ), เงินสด (Cash), เงินทอน (Change)\n' +
+                    '3. "price" ต้องเป็นราคารวมสุทธิของบรรทัดนั้น (ไม่ใช่ราคาต่อหน่วย เช่น น้ำเปล่า 2 ขวด 20.00 ให้ใส่ price = 20)\n' +
+                    '4. ตอบกลับเป็น JSON เท่านั้น';
+
+                const payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: promptText },
+                            { inlineData: { mimeType: mimeType, data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: 'application/json'
+                    }
+                };
+
+                const encodedKey = encodeURIComponent(apiKey);
+                const isVertexKey = apiKey.indexOf('AQ.') === 0;
+
+                const vertexEndpoint = {
+                    label: 'Vertex AI Express (gemini-2.5-flash)',
+                    url: 'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=' + encodedKey,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+
+                const aiStudioEndpoint = {
+                    label: 'Gemini API (generativelanguage.googleapis.com)',
+                    url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodedKey,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': apiKey
+                    }
+                };
+
+                // Order endpoints based on key prefix ('AQ.' -> Vertex first, then AI Studio)
+                const endpoints = isVertexKey
+                    ? [vertexEndpoint, aiStudioEndpoint]
+                    : [aiStudioEndpoint, vertexEndpoint];
+
+                const errorReports = [];
+
+                for (let i = 0; i < endpoints.length; i++) {
+                    const ep = endpoints[i];
+                    try {
+                        const response = await fetch(ep.url, {
+                            method: 'POST',
+                            headers: ep.headers,
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) {
+                            let detail = '';
+                            try {
+                                const errJson = await response.json();
+                                detail = (errJson && errJson.error && errJson.error.message)
+                                    ? errJson.error.message
+                                    : JSON.stringify(errJson);
+                            } catch (parseErr) {
+                                detail = await response.text().catch(function () { return ''; });
+                            }
+                            errorReports.push('[' + ep.label + '] HTTP ' + response.status + (detail ? ': ' + detail : ''));
+                            continue;
+                        }
+
+                        const data = await response.json();
+                        const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                        if (!rawText) {
+                            errorReports.push('[' + ep.label + '] ไม่พบข้อมูลตอบกลับจาก AI (Empty candidates)');
+                            continue;
+                        }
+
+                        const cleanText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+                        const parsed = JSON.parse(cleanText);
+
+                        let extractedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+                        const extraPct = (!Array.isArray(parsed) && parsed.extraPercent) ? parseFloat(parsed.extraPercent) : 0;
+
+                        if (extraPct > 0 && extractedList.length > 0) {
+                            const subSum = extractedList.reduce(function (acc, it) { return acc + (parseFloat(it.price) || 0); }, 0);
+                            const extraAmt = Math.round((subSum * (extraPct / 100)) * 100) / 100;
+                            if (extraAmt > 0) {
+                                extractedList.push({
+                                    name: 'VAT / Service Charge (' + extraPct + '%)',
+                                    qty: 1,
+                                    price: extraAmt
+                                });
+                            }
+                        }
+
+                        return extractedList;
+                    } catch (networkErr) {
+                        const msg = (networkErr && networkErr.message) ? networkErr.message : String(networkErr);
+                        errorReports.push('[' + ep.label + '] Network/Fetch Error: ' + msg);
+                    }
+                }
+
+                // Throw authentic Google API error details (never overwritten by Tesseract errors)
+                throw new Error(errorReports.join(' | '));
+            }
+
+            // --- Tab 2: Tesseract OCR with iOS file:// Blob Worker Fix ---
+            let cachedWorkerBlobUrl = null;
+
+            function loadTesseractScript() {
+                return new Promise(function (resolve, reject) {
+                    if (window.Tesseract) {
+                        resolve(window.Tesseract);
+                        return;
+                    }
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                    script.onload = function () {
+                        if (window.Tesseract) {
+                            resolve(window.Tesseract);
+                        } else {
+                            reject(new Error('โหลด Tesseract.js สำเร็จแต่ไม่พบออบเจกต์ Tesseract'));
+                        }
+                    };
+                    script.onerror = function () {
+                        reject(new Error('ไม่สามารถโหลดไฟล์ tesseract.min.js จาก CDN ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'));
+                    };
+                    document.head.appendChild(script);
+                });
+            }
+
+            async function getLocalBlobWorkerUrl() {
+                if (cachedWorkerBlobUrl) return cachedWorkerBlobUrl;
+                const workerCdnUrl = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js';
+                const resp = await fetch(workerCdnUrl);
+                if (!resp.ok) {
+                    throw new Error('โหลดไฟล์ worker.min.js ไม่สำเร็จ (HTTP ' + resp.status + ')');
+                }
+                const workerCodeText = await resp.text();
+                const blob = new Blob([workerCodeText], { type: 'application/javascript' });
+                cachedWorkerBlobUrl = URL.createObjectURL(blob);
+                return cachedWorkerBlobUrl;
+            }
+
+            function updateTesseractProgress(pct) {
+                const bar = document.getElementById('tesseract-progress-bar');
+                const label = document.getElementById('tesseract-progress-pct');
+                const safePct = Math.min(100, Math.max(0, Math.round(pct)));
+                if (bar) bar.style.width = safePct + '%';
+                if (label) label.textContent = safePct + '%';
+            }
+
+            async function runTesseractOCR(imageDataUrl) {
+                updateTesseractProgress(5);
+                const TesseractLib = await loadTesseractScript();
+
+                updateTesseractProgress(15);
+                const blobWorkerUrl = await getLocalBlobWorkerUrl();
+
+                updateTesseractProgress(25);
+                const worker = await TesseractLib.createWorker('tha+eng', 1, {
+                    workerPath: blobWorkerUrl,
+                    workerBlobURL: false,
+                    corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
+                    langPath: 'https://tessdata.projectnaptha.com/4.0.0',
+                    logger: function (m) {
+                        if (m && m.status === 'recognizing text') {
+                            updateTesseractProgress(35 + (m.progress * 65));
+                        } else if (m && typeof m.progress === 'number') {
+                            updateTesseractProgress(25 + (m.progress * 10));
+                        }
+                    }
+                });
+
+                try {
+                    const result = await worker.recognize(imageDataUrl);
+                    updateTesseractProgress(100);
+                    const rawText = (result && result.data && result.data.text) ? result.data.text : '';
+                    return parseReceiptLinesToItems(rawText);
+                } finally {
+                    await worker.terminate().catch(function () {});
+                }
+            }
+
+            // --- Shared Line Parser (Used by both Tesseract OCR & Tab 3 iOS Live Text) ---
+            function parseReceiptLinesToItems(rawText) {
+                const lines = String(rawText || '')
+                    .split(/\r?\n/)
+                    .map(function (l) { return l.trim(); })
+                    .filter(Boolean);
+
+                const parsed = [];
+                const ignoreRegex = /(รวมทั้งสิ้น|ยอดรวม|ยอดสุทธิ|รวมเงิน|เงินสด|เงินทอน|ส่วนลด|subtotal|grand\s*total|net\s*total|total|cash|change|balance|thank\s*you|ขอบคุณ|ใบเสร็จ|tax\s*id|เลขประจำตัว)/i;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    if (ignoreRegex.test(line)) continue;
+
+                    // Match price at the end of line (e.g., 60.00, 1,250.50, 89)
+                    const priceMatch = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\b\d{1,5})\s*(?:บาท|฿|THB)?$/i);
+                    if (!priceMatch) continue;
+
+                    const price = parseFloat(priceMatch[1].replace(/,/g, ''));
+                    if (isNaN(price) || price <= 0 || price > 100000) continue;
+
+                    let namePart = line.slice(0, priceMatch.index).trim();
+                    let qty = 1;
+
+                    // Extract leading quantity if present (e.g., "2 น้ำเปล่า" or "2x น้ำเปล่า")
+                    const qtyMatch = namePart.match(/^(\d{1,2})\s*[xX*]?\s+(.+)$/);
+                    if (qtyMatch) {
+                        qty = parseInt(qtyMatch[1], 10) || 1;
+                        namePart = qtyMatch[2].trim();
+                    }
+
+                    namePart = namePart.replace(/^[-–•*.:]+|[-–•*.:]+$/g, '').trim();
+                    if (namePart.length >= 2) {
+                        parsed.push({
+                            name: namePart,
+                            qty: qty,
+                            price: price
+                        });
+                    }
+                }
+                return parsed;
+            }
+
+            // --- Tab 3: Parse iOS Live Text Paste ---
+            function handleParseLiveText() {
+                const textarea = document.getElementById('livetext-input');
+                if (!textarea) return;
+                const text = textarea.value.trim();
+
+                if (!text) {
+                    setScanStatus('error', 'กรุณาวางข้อความรายการอาหารจากใบเสร็จในช่องข้อความก่อนครับ');
+                    showToast('กรุณาวางข้อความก่อนแปลงรายการ', 'warn');
+                    return;
+                }
+
+                const extracted = parseReceiptLinesToItems(text);
+                if (extracted.length > 0) {
+                    items = extracted.map(function (it, idx) {
+                        return {
+                            id: idx + 1,
+                            qty: Math.max(1, parseInt(it.qty, 10) || 1),
+                            name: String(it.name || 'รายการอาหาร').trim(),
+                            price: Math.max(0, parseFloat(it.price) || 0),
+                            sharedBy: []
+                        };
+                    });
+                    renderAll();
+                    setScanStatus('success', 'แปลงข้อความสำเร็จ! พบรายการอาหาร ' + items.length + ' รายการ เลื่อนลงเพื่อกดเลือกคนหารได้เลย');
+                    showToast('แปลงข้อความสำเร็จ ' + items.length + ' รายการ!', 'ok');
+                } else {
+                    setScanStatus('error', 'ไม่พบบรรทัดที่มีตัวเลขราคาท้ายบรรทัด (ตัวอย่างรูปแบบ: "แกงเขียวหวานไก่ 60.00")');
+                    showToast('ไม่พบรายการที่มีราคาชัดเจน', 'warn');
+                }
+            }
+
+            // --- Main Image Processing Pipeline (Tab 1 & Tab 2) ---
+            async function processReceiptFile(file) {
+                if (!file) return;
+
+                if (file.type && !file.type.startsWith('image/')) {
+                    setScanStatus('error', 'ไฟล์ที่เลือกไม่ใช่รูปภาพ กรุณาเลือกรูปภาพใบเสร็จ');
+                    showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'err');
+                    return;
+                }
+
+                const activeTabAtStart = currentOcrMode;
+                const apiKey = getActiveApiKey();
+
+                if (activeTabAtStart === 'gemini' && !apiKey) {
+                    setScanStatus('error', 'กรุณาใส่ Gemini API Key หรือสลับไปใช้แท็บ "🆓 สแกนฟรี OCR" / "📋 วางข้อความ"');
+                    showToast('กรุณาใส่ Gemini API Key ก่อนสแกน', 'warn');
+                    return;
+                }
+
+                const uploadPrompt = document.getElementById('upload-prompt');
+                const loadingBox = document.getElementById('ocr-loading');
+                const loadingTitle = document.getElementById('loading-title');
+                const loadingSub = document.getElementById('loading-sub');
+                const tessWrap = document.getElementById('tesseract-progress-wrap');
+
+                uploadPrompt.classList.add('hidden');
+                loadingBox.classList.remove('hidden');
+                tessWrap.classList.add('hidden');
+
+                try {
+                    // Step 1: Prepare & resize image (max 1024px, JPEG 0.8)
+                    loadingTitle.textContent = '1/3 กำลังเตรียมรูปภาพ...';
+                    loadingSub.textContent = 'ย่อขนาดรูปภาพให้เหมาะสมสำหรับ iOS';
+                    setScanStatus('info', '1/3 กำลังเตรียมรูปภาพใบเสร็จ...');
+
+                    const prepared = await prepareImageSafely(file, 1024, 0.8);
+
+                    const thumbEl = document.getElementById('receipt-thumb');
+                    const nameEl = document.getElementById('receipt-filename');
+                    const barEl = document.getElementById('receipt-preview-bar');
+                    if (thumbEl) thumbEl.src = prepared.dataUrl;
+                    if (nameEl) nameEl.textContent = file.name || 'receipt.jpg';
+                    if (barEl) barEl.classList.remove('hidden');
+
+                    // Step 2: Execute strictly the selected OCR engine
+                    let extractedItems = [];
+                    if (activeTabAtStart === 'gemini') {
+                        loadingTitle.textContent = '2/3 กำลังส่งให้ Gemini AI อ่านบิล...';
+                        loadingSub.textContent = 'วิเคราะห์ชื่อเมนู จำนวน และราคาอัตโนมัติ';
+                        setScanStatus('info', '2/3 กำลังส่งรูปภาพให้ Gemini AI อ่านรายการ...');
+                        extractedItems = await callGeminiVision(prepared.base64, prepared.mimeType, apiKey);
+                    } else {
+                        loadingTitle.textContent = '2/3 กำลังสแกนฟรีในเครื่อง (Tesseract)...';
+                        loadingSub.textContent = 'โหลด Blob Worker และอ่านตัวอักษรภาษาไทย+อังกฤษ';
+                        setScanStatus('info', '2/3 กำลังประมวลผล Tesseract OCR ในเบราว์เซอร์...');
+                        tessWrap.classList.remove('hidden');
+                        updateTesseractProgress(5);
+                        extractedItems = await runTesseractOCR(prepared.dataUrl);
+                    }
+
+                    // Step 3: Populate bill items
+                    if (extractedItems && extractedItems.length > 0) {
+                        items = extractedItems.map(function (it, idx) {
+                            return {
+                                id: idx + 1,
+                                qty: Math.max(1, parseInt(it.qty, 10) || 1),
+                                name: String(it.name || 'รายการอาหาร').trim(),
+                                price: Math.max(0, parseFloat(it.price) || 0),
+                                sharedBy: []
+                            };
+                        });
+                        renderAll();
+                        setScanStatus('success', '3/3 อ่านใบเสร็จสำเร็จ! พบรายการอาหาร ' + items.length + ' รายการ เลื่อนลงเพื่อกดเลือกคนหารได้เลย');
+                        showToast('อ่านใบเสร็จสำเร็จ! พบ ' + items.length + ' รายการ', 'ok');
+                    } else {
+                        setScanStatus('error', 'อ่านรูปสำเร็จแต่ไม่พบรายการอาหารที่มีราคาชัดเจน ลองถ่ายรูปให้ชัดขึ้น หรือใช้แท็บ "📋 วางข้อความ"');
+                        showToast('ไม่พบรายการที่มีราคาชัดเจน', 'warn');
+                    }
+                } catch (err) {
+                    console.error('Scan Error (' + activeTabAtStart + '):', err);
+                    const rawMsg = (err && err.message) ? err.message : String(err);
+
+                    if (activeTabAtStart === 'gemini') {
+                        setScanStatus(
+                            'error',
+                            'Gemini AI Error: ' + rawMsg + ' — แนะนำ: สามารถกดสลับไปใช้แท็บ "📋 วางข้อความ (iOS Live Text)" เพื่อใช้งานได้ทันที 100% ครับ'
+                        );
+                        showToast('Gemini AI อ่านบิลไม่สำเร็จ กรุณาดูรายละเอียดด้านล่าง', 'err');
+                    } else {
+                        setScanStatus(
+                            'error',
+                            'Tesseract OCR Error: ' + rawMsg + ' — แนะนำ: สามารถสลับไปใช้แท็บ "📋 วางข้อความ (iOS Live Text)" แบบไม่ง้อเน็ตได้ครับ'
+                        );
+                        showToast('Tesseract OCR ไม่สำเร็จ กรุณาดูรายละเอียดด้านล่าง', 'err');
+                    }
+                } finally {
+                    loadingBox.classList.add('hidden');
+                    uploadPrompt.classList.remove('hidden');
+                }
+            }
+
+            // --- People Management ---
+            function setPeopleCount(rawVal) {
+                let targetCount = parseInt(rawVal, 10);
+                if (isNaN(targetCount) || targetCount < 1) targetCount = 1;
+                if (targetCount > 30) {
+                    targetCount = 30;
+                    showToast('รองรับสูงสุด 30 คนครับ', 'warn');
+                }
+
+                const countInput = document.getElementById('people-count-input');
+                if (countInput) countInput.value = targetCount;
+
+                if (targetCount > people.length) {
+                    while (people.length < targetCount) {
+                        people.push({
+                            id: nextPersonId++,
+                            name: 'คนที่ ' + (people.length + 1)
+                        });
+                    }
+                } else if (targetCount < people.length) {
+                    const removedIds = people.slice(targetCount).map(function (p) { return p.id; });
+                    people = people.slice(0, targetCount);
+                    items.forEach(function (item) {
+                        item.sharedBy = item.sharedBy.filter(function (pid) { return removedIds.indexOf(pid) === -1; });
+                    });
+                    if (removedIds.indexOf(expandedPersonId) !== -1) {
+                        expandedPersonId = null;
+                    }
+                }
+
+                renderPeopleInputs();
+                renderAll();
+            }
+
+            function removePerson(personId) {
+                if (people.length <= 1) {
+                    showToast('ต้องมีคนหารอย่างน้อย 1 คนครับ', 'warn');
+                    return;
+                }
+                people = people.filter(function (p) { return p.id !== personId; });
+                items.forEach(function (item) {
+                    item.sharedBy = item.sharedBy.filter(function (pid) { return pid !== personId; });
+                });
+                if (expandedPersonId === personId) expandedPersonId = null;
+
+                const countInput = document.getElementById('people-count-input');
+                if (countInput) countInput.value = people.length;
+
+                renderPeopleInputs();
+                renderAll();
+            }
+
+            function updatePersonName(personId, value) {
+                const idx = people.findIndex(function (p) { return p.id === personId; });
+                if (idx === -1) return;
+                const trimmed = value.trim();
+                people[idx].name = trimmed || ('คนที่ ' + (idx + 1));
+                renderAll();
+            }
+
+            // --- Render Functions ---
+            function renderPeopleInputs() {
+                const container = document.getElementById('people-inputs');
+                if (!container) return;
+
+                container.innerHTML = people.map(function (person, index) {
+                    const color = getPersonColor(index);
+                    return (
+                        '<div class="person-input-wrap">' +
+                            '<span class="color-dot" style="background-color:' + color + ';"></span>' +
+                            '<input type="text" class="person-name-input" data-person-name-id="' + person.id + '" value="' + escapeHtml(person.name) + '" placeholder="คนที่ ' + (index + 1) + '">' +
+                            (people.length > 1
+                                ? '<button type="button" class="remove-person-btn" data-action="remove-person" data-person-id="' + person.id + '" aria-label="ลบ">×</button>'
+                                : '') +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            function renderItems() {
+                const container = document.getElementById('items-container');
+                const badge = document.getElementById('item-count-badge');
+                if (badge) badge.textContent = items.length;
+                if (!container) return;
+
+                if (items.length === 0) {
+                    container.innerHTML =
+                        '<div class="card" style="text-align:center;padding:30px 18px;border:2px dashed #cbd5e1;">' +
+                            '<div style="width:52px;height:52px;border-radius:16px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px;">🧾</div>' +
+                            '<h3 style="font-size:16px;font-weight:800;color:var(--text-main);margin-bottom:6px;">ยังไม่มีรายการอาหารในบิล</h3>' +
+                            '<p style="font-size:13.5px;color:var(--text-muted);max-width:340px;margin:0 auto 16px;">' +
+                                'อัปโหลดรูปใบเสร็จ วางข้อความจากรูป (iOS Live Text) ด้านบน หรือกดเพิ่มรายการอาหารด้วยตัวเอง' +
+                            '</p>' +
+                            '<button type="button" class="btn-primary" data-action="open-add-modal">+ เพิ่มรายการอาหารเอง</button>' +
+                        '</div>';
+                    return;
+                }
+
+                container.innerHTML = items.map(function (item, index) {
+                    const count = item.sharedBy.length;
+                    const perPerson = count > 0 ? (item.price / count) : 0;
+                    const isUnassigned = count === 0;
+
+                    const togglesHtml = people.map(function (person, pIdx) {
+                        const color = getPersonColor(pIdx);
+                        const isSelected = item.sharedBy.indexOf(person.id) !== -1;
+                        const btnStyle = isSelected ? 'background-color:' + color + ';' : '';
+                        const dotStyle = isSelected ? 'background-color:#ffffff;' : 'background-color:' + color + ';';
+
+                        return (
+                            '<button type="button" class="toggle-pill ' + (isSelected ? 'selected' : '') + '" style="' + btnStyle + '" data-action="toggle-person" data-item-id="' + item.id + '" data-person-id="' + person.id + '">' +
+                                '<span class="pill-label">' +
+                                    '<span class="pill-dot" style="' + dotStyle + '"></span>' +
+                                    '<span class="pill-text">' + escapeHtml(person.name) + '</span>' +
+                                '</span>' +
+                                '<span class="pill-check">' + (isSelected ? '✓' : '') + '</span>' +
+                            '</button>'
+                        );
+                    }).join('');
+
+                    return (
+                        '<div class="item-card ' + (isUnassigned ? 'unassigned' : '') + '">' +
+                            '<div class="item-top">' +
+                                '<div class="item-left">' +
+                                    '<span class="item-num">' + (index + 1) + '</span>' +
+                                    '<div>' +
+                                        '<div class="item-name-row">' +
+                                            '<span class="item-name">' + escapeHtml(item.name) + '</span>' +
+                                            (item.qty > 1 ? '<span class="qty-tag">x' + item.qty + '</span>' : '') +
+                                        '</div>' +
+                                        '<div class="item-meta ' + (count > 0 ? 'meta-ok' : 'meta-warn') + '">' +
+                                            (count > 0
+                                                ? ('หาร ' + count + ' คน • เฉลี่ยคนละ ' + formatMoney(perPerson) + ' ฿')
+                                                : '⚠️ ยังไม่เลือกคนหาร') +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div class="item-right">' +
+                                    '<span class="item-price">' + formatMoney(item.price) + ' ฿</span>' +
+                                    '<button type="button" class="icon-action" data-action="edit-item" data-item-id="' + item.id + '" aria-label="แก้ไข">✏️</button>' +
+                                    '<button type="button" class="icon-action" data-action="delete-item" data-item-id="' + item.id + '" aria-label="ลบ">🗑️</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="person-toggles">' + togglesHtml + '</div>' +
+                            '<div class="item-footer">' +
+                                '<button type="button" class="mini-link" data-action="select-all-item" data-item-id="' + item.id + '">หารทุกคน (' + people.length + ' คน)</button>' +
+                                (count > 0
+                                    ? '<button type="button" class="mini-link clear" data-action="clear-item" data-item-id="' + item.id + '">ล้าง</button>'
+                                    : '') +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            function renderSummary() {
+                const grandTotal = items.reduce(function (sum, it) { return sum + it.price; }, 0);
+                let allocatedTotal = 0;
+                let unallocatedCount = 0;
+
+                const personTotals = people.map(function (person, index) {
+                    return {
+                        id: person.id,
+                        name: person.name,
+                        color: getPersonColor(index),
+                        total: 0,
+                        breakdown: []
+                    };
+                });
+
+                items.forEach(function (item) {
+                    const validIds = item.sharedBy.filter(function (pid) {
+                        return people.some(function (p) { return p.id === pid; });
+                    });
+                    const count = validIds.length;
+                    if (count > 0) {
+                        allocatedTotal += item.price;
+                        const splitPrice = item.price / count;
+                        validIds.forEach(function (pid) {
+                            const target = personTotals.find(function (x) { return x.id === pid; });
+                            if (target) {
+                                target.total += splitPrice;
+                                target.breakdown.push({
+                                    name: item.name,
+                                    splitPrice: splitPrice,
+                                    sharedCount: count
+                                });
+                            }
+                        });
+                    } else {
+                        unallocatedCount++;
+                    }
+                });
+
+                const unallocatedAmount = grandTotal - allocatedTotal;
+
+                document.getElementById('header-total').textContent = formatMoney(grandTotal) + ' ฿';
+                document.getElementById('summary-allocated').textContent = formatMoney(allocatedTotal) + ' ฿';
+                document.getElementById('summary-grand-total').textContent = formatMoney(grandTotal) + ' ฿';
+                document.getElementById('mobile-allocated').textContent = formatMoney(allocatedTotal);
+                document.getElementById('mobile-total').textContent = formatMoney(grandTotal);
+
+                const mobileStatus = document.getElementById('mobile-status-text');
+                const alertBox = document.getElementById('unallocated-alert');
+                const successBox = document.getElementById('allocated-success');
+
+                if (items.length === 0) {
+                    mobileStatus.textContent = 'ยังไม่มีรายการในบิล (0.00 ฿)';
+                    mobileStatus.style.color = '#64748b';
+                    alertBox.classList.add('hidden');
+                    successBox.classList.add('hidden');
+                } else if (unallocatedCount > 0) {
+                    mobileStatus.textContent = 'เหลือ ' + unallocatedCount + ' รายการ (' + formatMoney(unallocatedAmount) + ' ฿)';
+                    mobileStatus.style.color = '#d97706';
+                    alertBox.classList.remove('hidden');
+                    successBox.classList.add('hidden');
+                    document.getElementById('unallocated-count').textContent = unallocatedCount;
+                    document.getElementById('unallocated-amount').textContent = formatMoney(unallocatedAmount) + ' บาท';
+                } else {
+                    mobileStatus.textContent = 'จัดสรรครบทั้ง ' + items.length + ' รายการแล้ว ✓';
+                    mobileStatus.style.color = '#059669';
+                    alertBox.classList.add('hidden');
+                    successBox.classList.remove('hidden');
+                }
+
+                const summaryContainer = document.getElementById('summary-cards');
+                summaryContainer.innerHTML = personTotals.map(function (person) {
+                    const isExpanded = expandedPersonId === person.id;
+                    let breakdownHtml = '';
+                    if (isExpanded) {
+                        if (person.breakdown.length === 0) {
+                            breakdownHtml = '<div class="breakdown-box"><p style="font-size:12.5px;color:var(--text-light);text-align:center;padding:6px 0;">ยังไม่มีรายการที่เลือก</p></div>';
+                        } else {
+                            breakdownHtml =
+                                '<div class="breakdown-box"><ul class="breakdown-list">' +
+                                person.breakdown.map(function (b) {
+                                    return (
+                                        '<li class="breakdown-row">' +
+                                            '<span>• ' + escapeHtml(b.name) + ' <span style="font-size:11.5px;color:var(--text-light);">' + (b.sharedCount > 1 ? '(หาร ' + b.sharedCount + ')' : '(จ่ายเต็ม)') + '</span></span>' +
+                                            '<strong style="color:var(--text-main);flex-shrink:0;">' + formatMoney(b.splitPrice) + ' ฿</strong>' +
+                                        '</li>'
+                                    );
+                                }).join('') +
+                                '</ul></div>';
+                        }
+                    }
+
+                    return (
+                        '<div class="summary-item">' +
+                            '<button type="button" class="summary-row-top" data-action="toggle-person-details" data-person-id="' + person.id + '">' +
+                                '<div class="summary-person-info">' +
+                                    '<div class="avatar-circle" style="background-color:' + person.color + ';">' + escapeHtml(person.name.charAt(0)) + '</div>' +
+                                    '<div style="min-width:0;">' +
+                                        '<div class="summary-person-name">' + escapeHtml(person.name) + '</div>' +
+                                        '<div class="summary-person-count">' + person.breakdown.length + ' รายการ (แตะดูรายการย่อย)</div>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div class="summary-person-right">' +
+                                    '<span class="summary-amount" style="color:' + (person.total > 0 ? person.color : '#94a3b8') + ';">' + formatMoney(person.total) + ' ฿</span>' +
+                                    '<span style="font-size:11px;color:var(--text-light);">' + (isExpanded ? '▲' : '▼') + '</span>' +
+                                '</div>' +
+                            '</button>' +
+                            breakdownHtml +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            function renderAll() {
+                renderItems();
+                renderSummary();
+            }
+
+            // --- Modals & Clipboard ---
+            function openAddModal() {
+                document.getElementById('modal-title').textContent = 'เพิ่มรายการอาหารใหม่';
+                document.getElementById('edit-item-id').value = '';
+                document.getElementById('input-item-name').value = '';
+                document.getElementById('input-item-qty').value = '1';
+                document.getElementById('input-item-price').value = '';
+                document.getElementById('item-modal').classList.add('open');
+                setTimeout(function () {
+                    document.getElementById('input-item-name').focus();
+                }, 50);
+            }
+
+            function openEditModal(itemId) {
+                const item = items.find(function (i) { return i.id === itemId; });
+                if (!item) return;
+                document.getElementById('modal-title').textContent = 'แก้ไขรายการอาหาร';
+                document.getElementById('edit-item-id').value = item.id;
+                document.getElementById('input-item-name').value = item.name;
+                document.getElementById('input-item-qty').value = item.qty;
+                document.getElementById('input-item-price').value = item.price;
+                document.getElementById('item-modal').classList.add('open');
+            }
+
+            function closeItemModal() {
+                document.getElementById('item-modal').classList.remove('open');
+            }
+
+            function openImageModal() {
+                const thumb = document.getElementById('receipt-thumb');
+                if (!thumb || !thumb.src) return;
+                document.getElementById('image-modal-img').src = thumb.src;
+                document.getElementById('image-modal').classList.add('open');
+            }
+
+            function closeImageModal() {
+                document.getElementById('image-modal').classList.remove('open');
+            }
+
+            function copySummaryToClipboard() {
+                const grandTotal = items.reduce(function (sum, it) { return sum + it.price; }, 0);
+                let allocatedTotal = 0;
+
+                const personTotals = people.map(function (p) {
+                    return { id: p.id, name: p.name, total: 0, breakdown: [] };
+                });
+
+                items.forEach(function (item) {
+                    const validIds = item.sharedBy.filter(function (pid) {
+                        return people.some(function (p) { return p.id === pid; });
+                    });
+                    const count = validIds.length;
+                    if (count > 0) {
+                        allocatedTotal += item.price;
+                        const splitPrice = item.price / count;
+                        validIds.forEach(function (pid) {
+                            const target = personTotals.find(function (x) { return x.id === pid; });
+                            if (target) {
+                                target.total += splitPrice;
+                                target.breakdown.push(item.name + ' (' + formatMoney(splitPrice) + ')');
+                            }
+                        });
+                    }
+                });
+
+                let text = '🧾 สรุปยอดหารค่าอาหาร (' + people.length + ' คน)\n';
+                text += 'ยอดรวมทั้งบิล: ' + formatMoney(grandTotal) + ' บาท\n';
+                text += '------------------------\n';
+
+                personTotals.forEach(function (p) {
+                    text += '👤 ' + p.name + ': ' + formatMoney(p.total) + ' บาท\n';
+                    if (p.breakdown.length > 0) {
+                        text += '   └ ' + p.breakdown.join(', ') + '\n';
+                    } else {
+                        text += '   └ (ไม่มีรายการ)\n';
+                    }
+                });
+
+                if (grandTotal - allocatedTotal > 0.01) {
+                    text += '------------------------\n';
+                    text += '⚠️ ยอดที่ยังไม่ถูกจัดสรร: ' + formatMoney(grandTotal - allocatedTotal) + ' บาท\n';
+                }
+
+                const payNoteEl = document.getElementById('payment-note-input');
+                const payNote = payNoteEl ? payNoteEl.value.trim() : '';
+                if (payNote) {
+                    text += '------------------------\n';
+                    text += '💳 ช่องทางโอนเงิน: ' + payNote + '\n';
+                }
+
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('คัดลอกสรุปส่งเข้า LINE เรียบร้อยแล้ว!', 'ok');
+                } catch (e) {
+                    showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'err');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            // --- Top-Level Event Delegation ---
+            document.addEventListener('click', function (e) {
+                try {
+                    if (e.target && e.target.id === 'item-modal') {
+                        closeItemModal();
+                        return;
+                    }
+                    if (e.target && e.target.id === 'image-modal') {
+                        closeImageModal();
+                        return;
+                    }
+
+                    const actionEl = e.target.closest('[data-action]');
+                    if (!actionEl) return;
+
+                    const action = actionEl.getAttribute('data-action');
+                    const itemId = parseInt(actionEl.getAttribute('data-item-id'), 10);
+                    const personId = parseInt(actionEl.getAttribute('data-person-id'), 10);
+
+                    switch (action) {
+                        case 'switch-mode':
+                            switchOcrMode(actionEl.getAttribute('data-mode'));
+                            break;
+                        case 'toggle-key-vis':
+                            toggleKeyVisibility();
+                            break;
+                        case 'save-api-key':
+                            saveApiKey();
+                            break;
+                        case 'parse-livetext':
+                            handleParseLiveText();
+                            break;
+                        case 'clear-livetext': {
+                            const ta = document.getElementById('livetext-input');
+                            if (ta) ta.value = '';
+                            setScanStatus(null, '');
+                            break;
+                        }
+                        case 'view-receipt-image':
+                            openImageModal();
+                            break;
+                        case 'dec-people':
+                            setPeopleCount(people.length - 1);
+                            break;
+                        case 'inc-people':
+                            setPeopleCount(people.length + 1);
+                            break;
+                        case 'remove-person':
+                            removePerson(personId);
+                            break;
+                        case 'select-all-every':
+                            items.forEach(function (it) {
+                                it.sharedBy = people.map(function (p) { return p.id; });
+                            });
+                            renderAll();
+                            showToast('เลือกทุกคนหารทุกรายการแล้ว', 'ok');
+                            break;
+                        case 'clear-all-selections':
+                            items.forEach(function (it) { it.sharedBy = []; });
+                            renderAll();
+                            showToast('ล้างการเลือกทั้งหมดแล้ว', 'ok');
+                            break;
+                        case 'open-add-modal':
+                            openAddModal();
+                            break;
+                        case 'close-item-modal':
+                            closeItemModal();
+                            break;
+                        case 'close-image-modal':
+                            closeImageModal();
+                            break;
+                        case 'edit-item':
+                            openEditModal(itemId);
+                            break;
+                        case 'delete-item':
+                            items = items.filter(function (i) { return i.id !== itemId; });
+                            renderAll();
+                            showToast('ลบรายการแล้ว', 'ok');
+                            break;
+                        case 'toggle-person': {
+                            const item = items.find(function (i) { return i.id === itemId; });
+                            if (item) {
+                                const idx = item.sharedBy.indexOf(personId);
+                                if (idx > -1) item.sharedBy.splice(idx, 1);
+                                else item.sharedBy.push(personId);
+                                renderAll();
+                            }
+                            break;
+                        }
+                        case 'select-all-item': {
+                            const item = items.find(function (i) { return i.id === itemId; });
+                            if (item) {
+                                item.sharedBy = people.map(function (p) { return p.id; });
+                                renderAll();
+                            }
+                            break;
+                        }
+                        case 'clear-item': {
+                            const item = items.find(function (i) { return i.id === itemId; });
+                            if (item) {
+                                item.sharedBy = [];
+                                renderAll();
+                            }
+                            break;
+                        }
+                        case 'toggle-person-details':
+                            expandedPersonId = (expandedPersonId === personId) ? null : personId;
+                            renderSummary();
+                            break;
+                        case 'copy-summary':
+                            copySummaryToClipboard();
+                            break;
+                    }
+                } catch (err) {
+                    console.error('Click handler error:', err);
+                    showToast('เกิดข้อผิดพลาด: ' + err.message, 'err');
+                }
+            });
+
+            // Input delegation for person names & payment note
+            document.addEventListener('input', function (e) {
+                try {
+                    if (e.target && e.target.hasAttribute('data-person-name-id')) {
+                        const pid = parseInt(e.target.getAttribute('data-person-name-id'), 10);
+                        updatePersonName(pid, e.target.value);
+                    } else if (e.target && e.target.id === 'payment-note-input') {
+                        safeStorage.setItem(STORAGE_KEY_PAY, e.target.value);
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            });
+
+            document.addEventListener('change', function (e) {
+                try {
+                    if (e.target && e.target.id === 'people-count-input') {
+                        setPeopleCount(e.target.value);
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            });
+
+            // Initialize App on Load
+            function initApp() {
+                try {
+                    initSavedSettings();
+                    renderPeopleInputs();
+                    renderAll();
+
+                    // Bind both primary upload input and re-upload input
+                    ['receipt-upload-input', 'receipt-reupload-input'].forEach(function (inputId) {
+                        const el = document.getElementById(inputId);
+                        if (el) {
+                            el.addEventListener('change', function (e) {
+                                const file = e.target.files && e.target.files[0];
+                                e.target.value = '';
+                                if (file) processReceiptFile(file);
+                            });
+                        }
+                    });
+
+                    // Form submit listener
+                    const itemForm = document.getElementById('item-form');
+                    if (itemForm) {
+                        itemForm.addEventListener('submit', function (e) {
+                            e.preventDefault();
+                            const idVal = document.getElementById('edit-item-id').value;
+                            const name = document.getElementById('input-item-name').value.trim();
+                            const qty = parseInt(document.getElementById('input-item-qty').value, 10) || 1;
+                            const price = parseFloat(document.getElementById('input-item-price').value) || 0;
+                            if (!name) return;
+
+                            if (idVal) {
+                                const target = items.find(function (i) { return i.id === parseInt(idVal, 10); });
+                                if (target) {
+                                    target.name = name;
+                                    target.qty = qty;
+                                    target.price = price;
+                                }
+                                showToast('แก้ไขรายการเรียบร้อย', 'ok');
+                            } else {
+                                const newId = items.length > 0 ? Math.max.apply(null, items.map(function (i) { return i.id; })) + 1 : 1;
+                                items.push({ id: newId, qty: qty, name: name, price: price, sharedBy: [] });
+                                showToast('เพิ่มรายการเรียบร้อย', 'ok');
+                            }
+                            closeItemModal();
+                            renderAll();
+                        });
+                    }
+
+                    // Drag & Drop support
+                    const dropzone = document.getElementById('dropzone');
+                    if (dropzone) {
+                        ['dragenter', 'dragover'].forEach(function (evtName) {
+                            dropzone.addEventListener(evtName, function (e) {
+                                e.preventDefault();
+                                dropzone.classList.add('drag-active');
+                            });
+                        });
+                        ['dragleave', 'drop'].forEach(function (evtName) {
+                            dropzone.addEventListener(evtName, function (e) {
+                                e.preventDefault();
+                                dropzone.classList.remove('drag-active');
+                            });
+                        });
+                        dropzone.addEventListener('drop', function (e) {
+                            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                            if (file) processReceiptFile(file);
+                        });
+                    }
+
+                    // Paste image support (Ctrl+V / Cmd+V)
+                    window.addEventListener('paste', function (e) {
+                        if (currentOcrMode === 'livetext') return;
+                        const clipItems = e.clipboardData && e.clipboardData.items;
+                        if (!clipItems) return;
+                        for (let i = 0; i < clipItems.length; i++) {
+                            if (clipItems[i].type && clipItems[i].type.indexOf('image/') === 0) {
+                                const file = clipItems[i].getAsFile();
+                                if (file) {
+                                    processReceiptFile(file);
+                                    break;
+                                }
+                            }
+                        }
+                    });
+
+                    // Mark JS status pill as active
+                    const statusPill = document.getElementById('js-status-pill');
+                    if (statusPill) {
+                        statusPill.textContent = '● พร้อมใช้งาน';
+                        statusPill.classList.add('active');
+                    }
+                } catch (initErr) {
+                    console.error('Init error:', initErr);
+                    const statusPill = document.getElementById('js-status-pill');
+                    if (statusPill) {
+                        statusPill.textContent = '❌ Error: ' + initErr.message;
+                    }
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
