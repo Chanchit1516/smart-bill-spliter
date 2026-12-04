@@ -1340,11 +1340,11 @@
 
             <!-- 3 Mode Tabs -->
             <div class="mode-tabs" role="tablist">
-                <button type="button" id="tab-gemini" class="mode-tab active" data-action="switch-mode" data-mode="gemini">
+                <button type="button" id="tab-gemini" class="mode-tab" data-action="switch-mode" data-mode="gemini">
                     <span>✨ Gemini AI</span>
                     <span class="mode-tab-sub">แม่นยำที่สุด</span>
                 </button>
-                <button type="button" id="tab-tesseract" class="mode-tab" data-action="switch-mode" data-mode="tesseract">
+                <button type="button" id="tab-tesseract" class="mode-tab active" data-action="switch-mode" data-mode="tesseract">
                     <span>🆓 สแกนฟรี OCR</span>
                     <span class="mode-tab-sub">ไม่ต้องใช้ Key</span>
                 </button>
@@ -1355,7 +1355,7 @@
             </div>
 
             <!-- Tab 1 Panel: Gemini AI Vision Config -->
-            <div id="gemini-config-panel" class="api-box">
+            <div id="gemini-config-panel" class="api-box hidden">
                 <div class="api-box-top">
                     <span class="api-box-label">
                         <span class="status-dot"></span>
@@ -1382,7 +1382,7 @@
             </div>
 
             <!-- Tab 2 Panel: Tesseract OCR Config -->
-            <div id="tesseract-config-panel" class="api-box hidden" style="background: #f0fdf4; border-color: #bbf7d0;">
+            <div id="tesseract-config-panel" class="api-box" style="background: #f0fdf4; border-color: #bbf7d0;">
                 <p style="font-size: 13px; color: #166534; font-weight: 800;">
                     ✅ สแกนฟรีในเครื่อง (รองรับ iOS file:// ด้วย Blob Worker)
                 </p>
@@ -1401,7 +1401,7 @@
                             📷 เลือกรูป / ถ่ายรูปใบเสร็จ
                         </label>
                         <p id="upload-mode-desc" class="upload-hint">
-                            โหมด Gemini AI: ย่อรูปอัตโนมัติและสกัดรายการอาหารพร้อม VAT/Service Charge
+                            โหมด Tesseract OCR: สแกนข้อความภาษาไทย+อังกฤษฟรีในเบราว์เซอร์
                         </p>
                     </div>
 
@@ -1713,7 +1713,7 @@
             }
 
             // Application State (Default empty items = 0 items, 0.00 THB)
-            let currentOcrMode = 'gemini';
+            let currentOcrMode = 'tesseract';
             let people = [
                 { id: 0, name: 'คนที่ 1' },
                 { id: 1, name: 'คนที่ 2' },
@@ -2967,6 +2967,7 @@
             function initApp() {
                 try {
                     initSavedSettings();
+                    switchOcrMode(currentOcrMode);
                     renderPeopleInputs();
                     renderAll();
 
