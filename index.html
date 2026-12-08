@@ -432,6 +432,33 @@
             to { transform: rotate(360deg); }
         }
 
+        /* Brand Mascot ("Billy") Subtle Animations */
+        @keyframes mascot-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @keyframes mascot-scan-beam {
+            0%, 100% { transform: translateY(0); opacity: 0.9; }
+            50% { transform: translateY(24px); opacity: 0.45; }
+        }
+
+        .mascot-float {
+            display: inline-flex;
+            animation: mascot-float 3s ease-in-out infinite;
+        }
+
+        .mascot-scan-beam {
+            animation: mascot-scan-beam 1.6s ease-in-out infinite;
+        }
+
+        .mascot-slot-sm {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
         .progress-track {
             width: 100%;
             max-width: 280px;
@@ -1304,8 +1331,20 @@
     <header class="app-header">
         <div class="header-inner">
             <div class="brand">
-                <div class="brand-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+                <div class="brand-icon" aria-label="น้องบิลลี่ มาสคอต Smart Bill Splitter">
+                    <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#e0e7ff" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#eef2ff"/>
+                        <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#818cf8"/>
+                        <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#c7d2fe"/>
+                        <circle cx="25.5" cy="28" r="2.7" fill="#1e293b"/>
+                        <circle cx="38.5" cy="28" r="2.7" fill="#1e293b"/>
+                        <circle cx="26.4" cy="27.1" r="0.9" fill="#ffffff"/>
+                        <circle cx="39.4" cy="27.1" r="0.9" fill="#ffffff"/>
+                        <ellipse cx="21.5" cy="31.8" rx="2.5" ry="1.4" fill="#fca5a5" opacity="0.55"/>
+                        <ellipse cx="42.5" cy="31.8" rx="2.5" ry="1.4" fill="#fca5a5" opacity="0.55"/>
+                        <path d="M27.5 34.5C29 37.2 35 37.2 36.5 34.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
                 </div>
                 <div>
                     <h1 class="brand-title">หารค่าอาหารอัจฉริยะ</h1>
@@ -1406,7 +1445,21 @@
                     </div>
 
                     <div id="ocr-loading" class="hidden" style="padding: 6px 0;">
-                        <div class="spinner"></div>
+                        <div style="margin: 0 auto 8px; display: flex; justify-content: center;">
+                            <svg width="58" height="58" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                                <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>
+                                <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#eef2ff"/>
+                                <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#818cf8"/>
+                                <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#c7d2fe"/>
+                                <rect x="23" y="26.5" width="5" height="2.6" rx="1.3" fill="#1e293b"/>
+                                <rect x="36" y="26.5" width="5" height="2.6" rx="1.3" fill="#1e293b"/>
+                                <path d="M29 34.8H35" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                                <g class="mascot-scan-beam">
+                                    <rect x="13" y="16" width="38" height="3" rx="1.5" fill="#06b6d4"/>
+                                    <rect x="15" y="19" width="34" height="6" fill="#06b6d4" opacity="0.18"/>
+                                </g>
+                            </svg>
+                        </div>
                         <p id="loading-title" style="font-size: 14.5px; font-weight: 800; color: var(--primary);">กำลังประมวลผลใบเสร็จ...</p>
                         <p id="loading-sub" style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px;">กรุณารอสักครู่</p>
                         <div id="tesseract-progress-wrap" class="hidden">
@@ -1519,8 +1572,21 @@
         <div id="items-container" class="items-list"></div>
 
         <!-- Alerts -->
-        <div id="unallocated-alert" class="alert-box alert-warn hidden">
-            <span style="font-size: 18px; line-height: 1.2;">⚠️</span>
+        <div id="unallocated-alert" class="alert-box alert-warn hidden" style="align-items: center;">
+            <span class="mascot-slot-sm" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#eef2ff"/>
+                    <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#818cf8"/>
+                    <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#c7d2fe"/>
+                    <circle cx="25.5" cy="28" r="2.5" fill="#1e293b"/>
+                    <circle cx="38.5" cy="27.2" r="2.5" fill="#1e293b"/>
+                    <path d="M36 23.2C37.5 22.3 39.5 22.3 41 23.2" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="32" cy="35.2" r="2.2" fill="none" stroke="#1e293b" stroke-width="2.1"/>
+                    <circle cx="49" cy="14" r="8.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+                    <text x="49" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">!</text>
+                </svg>
+            </span>
             <div>
                 <div style="font-weight: 800;">ยังมียอดที่ไม่ได้เลือกคนหาร!</div>
                 <div style="margin-top: 2px;">
@@ -1531,7 +1597,21 @@
         </div>
 
         <div id="allocated-success" class="alert-box alert-ok hidden">
-            <span style="font-size: 16px;">✅</span>
+            <span class="mascot-slot-sm" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#eef2ff"/>
+                    <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#818cf8"/>
+                    <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#c7d2fe"/>
+                    <path d="M22.5 28.5C23.5 26 27 26 28 28.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M36 28.5C37 26 40.5 26 41.5 28.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                    <ellipse cx="21.5" cy="31.8" rx="2.6" ry="1.4" fill="#fca5a5" opacity="0.6"/>
+                    <ellipse cx="42.5" cy="31.8" rx="2.6" ry="1.4" fill="#fca5a5" opacity="0.6"/>
+                    <path d="M27 34C28.8 37.5 35.2 37.5 37 34" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="48" cy="46" r="9" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+                    <path d="M44.5 46.2L47 48.7L51.8 43.8" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
             <span style="font-weight: 800;">จัดสรรครบทุกรายการแล้ว! ยอดตรงกับบิล 100%</span>
         </div>
 
@@ -2481,11 +2561,27 @@
 
                 if (items.length === 0) {
                     container.innerHTML =
-                        '<div class="card" style="text-align:center;padding:30px 18px;border:2px dashed #cbd5e1;">' +
-                            '<div style="width:52px;height:52px;border-radius:16px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px;">🧾</div>' +
+                        '<div class="card" style="text-align:center;padding:28px 18px;border:2px dashed #cbd5e1;">' +
+                            '<div class="mascot-float" style="margin:0 auto 10px;">' +
+                                '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+                                    '<path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#4f46e5" stroke-width="2.2" stroke-linejoin="round"/>' +
+                                    '<path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#eef2ff"/>' +
+                                    '<rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#818cf8"/>' +
+                                    '<rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#c7d2fe"/>' +
+                                    '<circle cx="25" cy="27.5" r="2.5" fill="#1e293b"/>' +
+                                    '<circle cx="38" cy="27.5" r="2.5" fill="#1e293b"/>' +
+                                    '<circle cx="25.9" cy="26.6" r="0.85" fill="#ffffff"/>' +
+                                    '<circle cx="38.9" cy="26.6" r="0.85" fill="#ffffff"/>' +
+                                    '<ellipse cx="21.5" cy="31.8" rx="2.4" ry="1.3" fill="#fca5a5" opacity="0.45"/>' +
+                                    '<ellipse cx="42.5" cy="31.8" rx="2.4" ry="1.3" fill="#fca5a5" opacity="0.45"/>' +
+                                    '<path d="M29 35C30.8 36.8 33.2 36.8 35 35" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>' +
+                                    '<circle cx="49" cy="14" r="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>' +
+                                    '<path d="M49 10.8V17.2M45.8 14H52.2" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>' +
+                                '</svg>' +
+                            '</div>' +
                             '<h3 style="font-size:16px;font-weight:800;color:var(--text-main);margin-bottom:6px;">ยังไม่มีรายการอาหารในบิล</h3>' +
                             '<p style="font-size:13.5px;color:var(--text-muted);max-width:340px;margin:0 auto 16px;">' +
-                                'อัปโหลดรูปใบเสร็จ วางข้อความจากรูป (iOS Live Text) ด้านบน หรือกดเพิ่มรายการอาหารด้วยตัวเอง' +
+                                'อัปโหลดรูปใบเสร็จ วางข้อความจากรูป (iOS Live Text) ด้านบน หรือกดเพิ่มรายการอาหารด้วยตัวเองได้เลย น้องบิลลี่พร้อมช่วยหาร!' +
                             '</p>' +
                             '<button type="button" class="btn-primary" data-action="open-add-modal">+ เพิ่มรายการอาหารเอง</button>' +
                         '</div>';
