@@ -1649,6 +1649,10 @@
                         <input type="number" id="input-item-price" class="form-control" step="0.01" min="0" required placeholder="0.00">
                     </div>
                 </div>
+                <div id="item-qty-helper" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-6px;margin-bottom:12px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12.5px;color:#475569;">
+                    <span id="item-unit-hint"></span>
+                    <button type="button" id="btn-multiply-qty" class="btn-chip" style="padding:4px 10px;font-size:12px;flex-shrink:0;"></button>
+                </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary-sm" data-action="close-item-modal">ยกเลิก</button>
                     <button type="submit" class="btn-primary">บันทึก</button>
@@ -1957,7 +1961,7 @@
                     '1. คงภาษาและข้อความต้นฉบับบนใบเสร็จไว้ตามจริงทุกประการ ห้ามแปลภาษาเด็ดขาด (DO NOT TRANSLATE): ถ้าบนใบเสร็จเป็นภาษาไทยให้แสดงภาษาไทย ถ้าเป็นภาษาอังกฤษให้แสดงภาษาอังกฤษ และถ้ามีทั้งไทยและอังกฤษปนกันให้คงไว้ตามที่ปรากฏบนใบเสร็จ\n' +
                     '2. ใน array "items" ให้ใส่รายการอาหาร เครื่องดื่ม และหากมี Service Charge หรือ VAT แยกบรรทัดในใบเสร็จ ให้ใส่เป็นรายการใน items ด้วยเลย (ใช้ชื่อตามบนใบเสร็จ)\n' +
                     '3. ห้ามดึงบรรทัดยอดรวมย่อย (Subtotal), ยอดรวมสุทธิ (Grand Total / Net Total / ยอดสุทธิ), เงินสด (Cash), เงินทอน (Change)\n' +
-                    '4. "price" ต้องเป็นราคารวมสุทธิของบรรทัดนั้น (ไม่ใช่ราคาต่อหน่วย เช่น น้ำเปล่า 2 ขวด 20.00 ให้ใส่ price = 20)\n' +
+                    '4. "price" ต้องเป็นราคารวมสุทธิของบรรทัดนั้น (qty × ราคาต่อหน่วย) ห้ามใส่ราคาต่อหน่วยเด็ดขาด: หากใบเสร็จแสดงจำนวนมากกว่า 1 เช่น "x2", "*2", "2x", "2 ชิ้น" แล้วมีเพียงราคาต่อหน่วย (เช่น "น้ำเปล่า x2 10.00" หรือ "2 * 10.00") ให้คำนวณคูณจำนวนให้เรียบร้อยเป็น 20.00 (price = 20) และตรวจสอบให้ผลรวมของ items[].price สอดคล้องกับยอดรวมในใบเสร็จ\n' +
                     '5. ตอบกลับเป็น JSON เท่านั้น';
 
                 const payload = {
@@ -2198,27 +2202,51 @@
                 const parsed = [];
                 const ignoreRegex = /(รวมทั้งสิ้น|ยอดรวม|ยอดสุทธิ|รวมเงิน|เงินสด|เงินทอน|ส่วนลด|subtotal|grand\s*total|net\s*total|total|cash|change|balance|thank\s*you|ขอบคุณ|ใบเสร็จ|tax\s*id|เลขประจำตัว)/i;
 
-                for (let i = 0; i < lines.length; i++) {
+                    for (let i = 0; i < lines.length; i++) {
                     const line = lines[i];
                     if (ignoreRegex.test(line)) continue;
 
-                    // Match price at the end of line (e.g., 60.00, 1,250.50, 89)
-                    const priceMatch = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\b\d{1,5})\s*(?:บาท|฿|THB)?$/i);
-                    if (!priceMatch) continue;
-
-                    const price = parseFloat(priceMatch[1].replace(/,/g, ''));
-                    if (isNaN(price) || price <= 0 || price > 100000) continue;
-
-                    let namePart = line.slice(0, priceMatch.index).trim();
+                    let namePart = '';
                     let qty = 1;
+                    let price = NaN;
 
-                    // Extract leading quantity if present (e.g., "2 น้ำเปล่า" or "2x น้ำเปล่า")
-                    const qtyMatch = namePart.match(/^(\d{1,2})\s*[xX*]?\s+(.+)$/);
-                    if (qtyMatch) {
-                        qty = parseInt(qtyMatch[1], 10) || 1;
-                        namePart = qtyMatch[2].trim();
+                    // 1) Explicit unit-price multiplication at end of line: e.g. "น้ำเปล่า 2 x 10.00", "น้ำเปล่า 2*10.00", "โค้ก 3 @ 25"
+                    const multMatch = line.match(/(\d{1,2})\s*[xX*×@]\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:บาท|฿|THB)?$/i);
+                    if (multMatch) {
+                        qty = parseInt(multMatch[1], 10) || 1;
+                        const unitPrice = parseFloat(multMatch[2].replace(/,/g, ''));
+                        if (!isNaN(unitPrice) && unitPrice > 0) {
+                            price = Math.round(qty * unitPrice * 100) / 100;
+                            namePart = line.slice(0, multMatch.index).trim();
+                        }
                     }
 
+                    // 2) Standard line with total price at the end: e.g. "2 น้ำเปล่า 20.00" or "น้ำเปล่า x2 20.00"
+                    if (isNaN(price)) {
+                        const priceMatch = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\b\d{1,5})\s*(?:บาท|฿|THB)?$/i);
+                        if (!priceMatch) continue;
+
+                        price = parseFloat(priceMatch[1].replace(/,/g, ''));
+                        if (isNaN(price) || price <= 0 || price > 100000) continue;
+
+                        namePart = line.slice(0, priceMatch.index).trim();
+
+                        // Extract leading quantity (e.g., "2 น้ำเปล่า", "2x น้ำเปล่า", "x2 น้ำเปล่า", "*2 น้ำเปล่า")
+                        const leadQtyMatch = namePart.match(/^(?:[xX*×]\s*(\d{1,2})|(\d{1,2})\s*[xX*×]?)\s+(.+)$/);
+                        if (leadQtyMatch) {
+                            qty = parseInt(leadQtyMatch[1] || leadQtyMatch[2], 10) || 1;
+                            namePart = leadQtyMatch[3].trim();
+                        } else {
+                            // Extract trailing quantity tag in name (e.g., "น้ำเปล่า x2", "น้ำเปล่า *2", "น้ำเปล่า 2x")
+                            const trailQtyMatch = namePart.match(/^(.+?)\s+(?:[xX*×]\s*(\d{1,2})|(\d{1,2})\s*[xX*×])$/);
+                            if (trailQtyMatch) {
+                                namePart = trailQtyMatch[1].trim();
+                                qty = parseInt(trailQtyMatch[2] || trailQtyMatch[3], 10) || 1;
+                            }
+                        }
+                    }
+
+                    if (isNaN(price) || price <= 0 || price > 100000) continue;
                     namePart = namePart.replace(/^[-–•*.:]+|[-–•*.:]+$/g, '').trim();
                     if (namePart.length >= 2) {
                         parsed.push({
@@ -2716,6 +2744,26 @@
                 renderSummary();
             }
 
+            function updateItemQtyHelper() {
+                const helper = document.getElementById('item-qty-helper');
+                const hintEl = document.getElementById('item-unit-hint');
+                const btnEl = document.getElementById('btn-multiply-qty');
+                if (!helper || !hintEl || !btnEl) return;
+
+                const qty = parseInt(document.getElementById('input-item-qty').value, 10) || 1;
+                const price = parseFloat(document.getElementById('input-item-price').value) || 0;
+
+                if (qty > 1 && price > 0) {
+                    const unit = price / qty;
+                    const multiplied = Math.round(price * qty * 100) / 100;
+                    hintEl.textContent = 'เฉลี่ยชิ้นละ ' + formatMoney(unit) + ' ฿';
+                    btnEl.textContent = 'คูณ ×' + qty + ' (= ' + formatMoney(multiplied) + ' ฿)';
+                    helper.classList.remove('hidden');
+                } else {
+                    helper.classList.add('hidden');
+                }
+            }
+
             // --- Modals & Clipboard ---
             function openAddModal() {
                 document.getElementById('modal-title').textContent = 'เพิ่มรายการอาหารใหม่';
@@ -2723,6 +2771,7 @@
                 document.getElementById('input-item-name').value = '';
                 document.getElementById('input-item-qty').value = '1';
                 document.getElementById('input-item-price').value = '';
+                updateItemQtyHelper();
                 document.getElementById('item-modal').classList.add('open');
                 setTimeout(function () {
                     document.getElementById('input-item-name').focus();
@@ -2737,6 +2786,7 @@
                 document.getElementById('input-item-name').value = item.name;
                 document.getElementById('input-item-qty').value = item.qty;
                 document.getElementById('input-item-price').value = item.price;
+                updateItemQtyHelper();
                 document.getElementById('item-modal').classList.add('open');
             }
 
@@ -3011,6 +3061,22 @@
                             }
                             closeItemModal();
                             renderAll();
+                        });
+                    }
+
+                    const qtyInputEl = document.getElementById('input-item-qty');
+                    const priceInputEl = document.getElementById('input-item-price');
+                    const multiplyBtnEl = document.getElementById('btn-multiply-qty');
+                    if (qtyInputEl) qtyInputEl.addEventListener('input', updateItemQtyHelper);
+                    if (priceInputEl) priceInputEl.addEventListener('input', updateItemQtyHelper);
+                    if (multiplyBtnEl) {
+                        multiplyBtnEl.addEventListener('click', function () {
+                            const qty = parseInt(document.getElementById('input-item-qty').value, 10) || 1;
+                            const price = parseFloat(document.getElementById('input-item-price').value) || 0;
+                            if (qty > 1 && price > 0) {
+                                document.getElementById('input-item-price').value = (Math.round(price * qty * 100) / 100).toFixed(2);
+                                updateItemQtyHelper();
+                            }
                         });
                     }
 
