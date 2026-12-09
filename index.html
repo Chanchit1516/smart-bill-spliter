@@ -1491,6 +1491,295 @@
             transform: translateX(-50%) translateY(0);
         }
 
+        /* Step Indicator Badge & Header Theme Toggle */
+        .step-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 8px 12px;
+            box-shadow: var(--shadow-sm);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .step-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .step-chip-num {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 10.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-arrow {
+            color: var(--text-light);
+            font-size: 11px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-toggle-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* Item Shares / Weight Editor */
+        .share-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            margin-left: 3px;
+        }
+
+        .shares-panel {
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .share-chip-ctrl {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 4px 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .share-step-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Export Actions Grid (Copy, LINE Direct Share, Save Summary Image) */
+        .export-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-line-direct {
+            padding: 12px 10px;
+            border-radius: 12px;
+            background: #06c755;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(6, 199, 85, 0.22);
+        }
+
+        .btn-save-img {
+            padding: 12px 10px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            font-size: 13.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-qr-person {
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .qr-canvas-wrap {
+            background: #ffffff;
+            padding: 14px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+            margin: 10px auto;
+        }
+
+        /* Dark Mode Theme */
+        html[data-theme="dark"] {
+            --bg-page: #0b1120;
+            --bg-card: #111827;
+            --bg-subtle: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-light: #64748b;
+            --border-color: #293548;
+            --primary: #818cf8;
+            --primary-dark: #6366f1;
+            --primary-soft: rgba(99, 102, 241, 0.16);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        html[data-theme="dark"] .app-header,
+        html[data-theme="dark"] .mobile-bar {
+            background: rgba(17, 24, 39, 0.94);
+        }
+
+        html[data-theme="dark"] .card-header,
+        html[data-theme="dark"] .receipt-bar,
+        html[data-theme="dark"] .item-footer,
+        html[data-theme="dark"] .totals-footer {
+            border-color: #1f2937;
+        }
+
+        html[data-theme="dark"] .mode-tabs,
+        html[data-theme="dark"] .stepper,
+        html[data-theme="dark"] .discount-type-toggle {
+            background: #1e293b;
+        }
+
+        html[data-theme="dark"] .mode-tab.active,
+        html[data-theme="dark"] .stepper-btn,
+        html[data-theme="dark"] .discount-type-btn.active,
+        html[data-theme="dark"] .btn-chip,
+        html[data-theme="dark"] .charge-card,
+        html[data-theme="dark"] .api-input,
+        html[data-theme="dark"] .livetext-textarea,
+        html[data-theme="dark"] .discount-input,
+        html[data-theme="dark"] .charge-rate-input,
+        html[data-theme="dark"] .payment-note-input,
+        html[data-theme="dark"] .form-control,
+        html[data-theme="dark"] .person-name-input:focus {
+            background: #0f172a;
+            color: #f1f5f9;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] .item-card.unassigned {
+            background: rgba(217, 119, 6, 0.1);
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        html[data-theme="dark"] .btn-secondary-sm,
+        html[data-theme="dark"] .item-num,
+        html[data-theme="dark"] .count-pill {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+
+        html[data-theme="dark"] .quick-bar {
+            background: rgba(99, 102, 241, 0.14);
+            border-color: rgba(129, 140, 248, 0.3);
+        }
+
+        html[data-theme="dark"] .quick-bar-label {
+            color: #c7d2fe;
+        }
+
+        html[data-theme="dark"] .btn-chip,
+        html[data-theme="dark"] .btn-save-img,
+        html[data-theme="dark"] .btn-qr-person,
+        html[data-theme="dark"] .people-collapse-btn {
+            border-color: rgba(129, 140, 248, 0.35);
+        }
+
+        html[data-theme="dark"] .toggle-pill {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+
+        html[data-theme="dark"] .toggle-pill.selected {
+            color: #ffffff;
+        }
+
+        html[data-theme="dark"] .alert-warn {
+            background: rgba(217, 119, 6, 0.14);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fcd34d;
+        }
+
+        html[data-theme="dark"] .alert-ok {
+            background: rgba(5, 150, 105, 0.15);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+        }
+
         .hidden {
             display: none !important;
         }
@@ -1523,11 +1812,14 @@
                 </div>
             </div>
 
-            <div class="header-right">
-                <div id="js-status-pill" class="js-status-pill">⏳ กำลังโหลด...</div>
-                <div class="header-total-row">
-                    <span class="header-total-label">รวม</span>
-                    <span id="header-total" class="header-total-val">0.00 ฿</span>
+            <div class="header-actions">
+                <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" data-action="toggle-theme" title="สลับโหมดมืด/สว่าง" aria-label="สลับโหมดมืด/สว่าง">🌙</button>
+                <div class="header-right">
+                    <div id="js-status-pill" class="js-status-pill">⏳ กำลังโหลด...</div>
+                    <div class="header-total-row">
+                        <span class="header-total-label">รวม</span>
+                        <span id="header-total" class="header-total-val">0.00 ฿</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1536,13 +1828,22 @@
     <!-- Main Content -->
     <main class="container">
 
+        <!-- Step Indicator Bar -->
+        <nav class="step-bar" aria-label="ขั้นตอนการใช้งาน">
+            <span class="step-chip"><span class="step-chip-num">1</span> สแกนบิล</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip"><span class="step-chip-num">2</span> คนหาร</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip"><span class="step-chip-num">3</span> เลือกคน</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip"><span class="step-chip-num">4</span> สรุปยอด</span>
+        </nav>
+
         <!-- Section 1: 3-Mode Receipt Scanner -->
         <section class="card">
             <div class="card-header">
                 <h2 class="card-title">
-                    <span class="icon-pill">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
-                    </span>
+                    <span class="step-badge">1</span>
                     สแกน / นำเข้าใบเสร็จ
                 </h2>
                 <span style="font-size: 11.5px; color: var(--text-light);">เลือกได้ 3 วิธี</span>
@@ -1699,9 +2000,7 @@
         <section class="card">
             <div class="card-header">
                 <h2 class="card-title">
-                    <span class="icon-pill">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    </span>
+                    <span class="step-badge">2</span>
                     จำนวนคนหาร & รายชื่อ
                 </h2>
 
@@ -1747,6 +2046,7 @@
         <!-- Section 3: Food Items List -->
         <div class="section-bar" style="flex-wrap: wrap; gap: 8px;">
             <h2 class="section-title">
+                <span class="step-badge">3</span>
                 รายการอาหารในบิล
                 <span id="item-count-badge" class="count-pill">0</span>
             </h2>
@@ -1811,9 +2111,7 @@
         <section class="card">
             <div class="card-header">
                 <h2 class="card-title">
-                    <span class="icon-pill">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
-                    </span>
+                    <span class="step-badge">4</span>
                     สรุปยอดเรียกเก็บรายบุคคล
                 </h2>
                 <span style="font-size: 11.5px; color: var(--text-light);">แตะชื่อเพื่อดูรายการย่อย</span>
@@ -1866,14 +2164,25 @@
 
             <!-- Payment Note / PromptPay Field -->
             <div class="payment-note-box">
+                <label class="payment-note-label" for="promptpay-id-input">
+                    📱 พร้อมเพย์รับเงิน (ใช้สร้าง QR Code ยอดรายคนอัตโนมัติ)
+                </label>
+                <input 
+                    type="text" 
+                    id="promptpay-id-input" 
+                    class="payment-note-input" 
+                    inputmode="numeric"
+                    placeholder="เบอร์มือถือ 10 หลัก (เช่น 0812345678) หรือเลขบัตร 13 หลัก"
+                    style="margin-bottom: 10px;"
+                >
                 <label class="payment-note-label" for="payment-note-input">
-                    💳 ช่องทางโอนเงิน / PromptPay (จะแนบท้ายข้อความส่งเข้า LINE อัตโนมัติ)
+                    💳 หมายเหตุโอนเงิน / ชื่อบัญชี (จะแนบท้ายข้อความส่งเข้า LINE)
                 </label>
                 <input 
                     type="text" 
                     id="payment-note-input" 
                     class="payment-note-input" 
-                    placeholder="เช่น พร้อมเพย์ 081-234-5678 (ชื่อบัญชี...)"
+                    placeholder="เช่น กสิกรไทย 123-4-56789-0 (ชื่อบัญชี...)"
                 >
             </div>
 
@@ -1908,6 +2217,15 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                 คัดลอกสรุปส่งเข้า LINE
             </button>
+
+            <div class="export-actions-grid">
+                <button type="button" class="btn-line-direct" data-action="share-line-direct">
+                    <span>💬 ส่งเข้า LINE ทันที ↗</span>
+                </button>
+                <button type="button" class="btn-save-img" data-action="open-summary-image">
+                    <span>🖼️ รูปสรุปบิล</span>
+                </button>
+            </div>
         </section>
     </main>
 
@@ -1976,6 +2294,46 @@
         </div>
     </div>
 
+    <!-- Modal: PromptPay QR Code -->
+    <div id="qr-modal" class="modal-backdrop">
+        <div class="modal-card" style="max-width: 380px; text-align: center;">
+            <div class="card-header" style="margin-bottom: 10px;">
+                <span class="card-title">📱 สแกนจ่าย PromptPay</span>
+                <button type="button" data-action="close-qr-modal" style="font-size: 24px; color: var(--text-muted); padding: 0 8px;">×</button>
+            </div>
+            <div style="font-size: 14px; font-weight: 800; color: var(--text-main);" id="qr-person-name">P1</div>
+            <div style="font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 2px;" id="qr-amount-text">0.00 ฿</div>
+            <div class="qr-canvas-wrap">
+                <canvas id="qr-canvas" width="220" height="220"></canvas>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;" id="qr-target-text">พร้อมเพย์: -</div>
+            <div class="modal-actions" style="justify-content: center; margin-top: 8px;">
+                <button type="button" class="btn-secondary-sm" data-action="close-qr-modal">ปิด</button>
+                <button type="button" class="btn-primary" data-action="download-qr-png">💾 บันทึกรูป QR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Summary Card Image Preview -->
+    <div id="summary-img-modal" class="modal-backdrop">
+        <div class="modal-card" style="max-width: 440px; padding: 14px;">
+            <div class="card-header" style="margin-bottom: 10px;">
+                <span class="card-title">🖼️ รูปสรุปยอดหารค่าอาหาร</span>
+                <button type="button" data-action="close-summary-img-modal" style="font-size: 24px; color: var(--text-muted); padding: 0 8px;">×</button>
+            </div>
+            <div style="max-height: 68vh; overflow: auto; text-align: center; background: var(--bg-subtle); border-radius: 12px; padding: 8px;">
+                <img id="summary-img-preview" src="" alt="รูปสรุปยอดหารค่าอาหาร" style="max-width: 100%; height: auto; border-radius: 10px; box-shadow: var(--shadow-sm);">
+            </div>
+            <div class="modal-actions" style="justify-content: space-between; margin-top: 12px;">
+                <span style="font-size: 11.5px; color: var(--text-muted);">แตะค้างที่รูปเพื่อบันทึกได้ทันที</span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-secondary-sm" data-action="close-summary-img-modal">ปิด</button>
+                    <button type="button" class="btn-primary" data-action="download-summary-png">💾 ดาวน์โหลด PNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div id="toast" class="toast">
         <span id="toast-icon">✅</span>
@@ -2008,6 +2366,8 @@
 
             const STORAGE_KEY_API = 'smart_bill_splitter_gemini_key';
             const STORAGE_KEY_PAY = 'smart_bill_splitter_payment_note';
+            const STORAGE_KEY_PROMPTPAY = 'smart_bill_splitter_promptpay_id';
+            const STORAGE_KEY_THEME = 'smart_bill_splitter_theme';
             const DEFAULT_API_KEY = '';
             const PERSON_COLORS = [
                 '#2563eb', '#059669', '#d97706', '#e11d48', '#7c3aed',
@@ -2037,6 +2397,7 @@
             let vatEnabled = false;
             let vatRate = 7;
             let expandedPersonId = null;
+            let expandedSharesItemId = null;
             let toastTimer = null;
 
             function formatMoney(num) {
@@ -2098,6 +2459,20 @@
                 return (saved && saved.trim()) ? saved.trim() : DEFAULT_API_KEY;
             }
 
+            function applyTheme(theme) {
+                const isDark = theme === 'dark';
+                document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                const btn = document.getElementById('theme-toggle-btn');
+                if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+            }
+
+            function toggleTheme() {
+                const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                const next = current === 'dark' ? 'light' : 'dark';
+                applyTheme(next);
+                safeStorage.setItem(STORAGE_KEY_THEME, next);
+            }
+
             function initSavedSettings() {
                 const savedKey = safeStorage.getItem(STORAGE_KEY_API);
                 const keyToUse = (savedKey && savedKey.trim()) ? savedKey.trim() : DEFAULT_API_KEY;
@@ -2108,6 +2483,13 @@
                 const savedPay = safeStorage.getItem(STORAGE_KEY_PAY);
                 const payInput = document.getElementById('payment-note-input');
                 if (payInput && savedPay) payInput.value = savedPay;
+
+                const savedPromptPay = safeStorage.getItem(STORAGE_KEY_PROMPTPAY);
+                const ppInput = document.getElementById('promptpay-id-input');
+                if (ppInput && savedPromptPay) ppInput.value = savedPromptPay;
+
+                const savedTheme = safeStorage.getItem(STORAGE_KEY_THEME);
+                applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
             }
 
             function switchOcrMode(mode) {
@@ -2862,6 +3244,22 @@
                 }
             }
 
+            function getPersonShare(item, pid) {
+                if (!item || !item.shares) return 1;
+                const val = parseInt(item.shares[pid], 10);
+                return (isNaN(val) || val < 1) ? 1 : val;
+            }
+
+            function setPersonShare(itemId, pid, delta) {
+                const item = items.find(function (i) { return i.id === itemId; });
+                if (!item) return;
+                if (!item.shares) item.shares = {};
+                const cur = getPersonShare(item, pid);
+                const next = Math.max(1, Math.min(20, cur + delta));
+                item.shares[pid] = next;
+                renderAll();
+            }
+
             function renderItems() {
                 const container = document.getElementById('items-container');
                 const badge = document.getElementById('item-count-badge');
@@ -2903,13 +3301,22 @@
                 }
 
                 container.innerHTML = items.map(function (item, index) {
-                    const count = item.sharedBy.length;
-                    const perPerson = count > 0 ? (item.price / count) : 0;
+                    const validIds = item.sharedBy.filter(function (pid) {
+                        return people.some(function (p) { return p.id === pid; });
+                    });
+                    const count = validIds.length;
+                    const totalShares = validIds.reduce(function (sum, pid) {
+                        return sum + getPersonShare(item, pid);
+                    }, 0);
+                    const hasCustomShares = totalShares > count;
+                    const perShare = totalShares > 0 ? (item.price / totalShares) : 0;
                     const isUnassigned = count === 0;
+                    const showSharesPanel = expandedSharesItemId === item.id && count > 1;
 
                     const togglesHtml = people.map(function (person, pIdx) {
                         const color = getPersonColor(pIdx);
                         const isSelected = item.sharedBy.indexOf(person.id) !== -1;
+                        const share = isSelected ? getPersonShare(item, person.id) : 1;
                         const btnStyle = isSelected ? 'background-color:' + color + ';' : '';
                         const dotStyle = isSelected ? 'background-color:#ffffff;' : 'background-color:' + color + ';';
 
@@ -2918,11 +3325,30 @@
                                 '<span class="pill-label">' +
                                     '<span class="pill-dot" style="' + dotStyle + '"></span>' +
                                     '<span class="pill-text">' + escapeHtml(person.name) + '</span>' +
+                                    (isSelected && share > 1 ? '<span class="share-badge">×' + share + '</span>' : '') +
                                 '</span>' +
                                 '<span class="pill-check">' + (isSelected ? '✓' : '') + '</span>' +
                             '</button>'
                         );
                     }).join('');
+
+                    const sharesPanelHtml = showSharesPanel
+                        ? '<div class="shares-panel">' +
+                            validIds.map(function (pid) {
+                                const p = people.find(function (x) { return x.id === pid; });
+                                if (!p) return '';
+                                const s = getPersonShare(item, pid);
+                                return (
+                                    '<div class="share-chip-ctrl">' +
+                                        '<span>' + escapeHtml(p.name) + '</span>' +
+                                        '<button type="button" class="share-step-btn" data-action="dec-share" data-item-id="' + item.id + '" data-person-id="' + pid + '" aria-label="ลดส่วน">−</button>' +
+                                        '<span>' + s + '</span>' +
+                                        '<button type="button" class="share-step-btn" data-action="inc-share" data-item-id="' + item.id + '" data-person-id="' + pid + '" aria-label="เพิ่มส่วน">+</button>' +
+                                    '</div>'
+                                );
+                            }).join('') +
+                          '</div>'
+                        : '';
 
                     return (
                         '<div class="item-card ' + (isUnassigned ? 'unassigned' : '') + '">' +
@@ -2939,7 +3365,9 @@
                                             : '') +
                                         '<div class="item-meta ' + (count > 0 ? 'meta-ok' : 'meta-warn') + '">' +
                                             (count > 0
-                                                ? ('หาร ' + count + ' คน • เฉลี่ยคนละ ' + formatMoney(perPerson) + ' ฿')
+                                                ? (hasCustomShares
+                                                    ? ('หาร ' + count + ' คน (' + totalShares + ' ส่วน) • ส่วนละ ' + formatMoney(perShare) + ' ฿')
+                                                    : ('หาร ' + count + ' คน • เฉลี่ยคนละ ' + formatMoney(perShare) + ' ฿'))
                                                 : '⚠️ ยังไม่เลือกคนหาร') +
                                         '</div>' +
                                     '</div>' +
@@ -2951,8 +3379,14 @@
                                 '</div>' +
                             '</div>' +
                             '<div class="person-toggles">' + togglesHtml + '</div>' +
+                            sharesPanelHtml +
                             '<div class="item-footer">' +
-                                '<button type="button" class="mini-link" data-action="select-all-item" data-item-id="' + item.id + '">หารทุกคน (' + people.length + ' คน)</button>' +
+                                '<div style="display:flex;align-items:center;gap:12px;">' +
+                                    '<button type="button" class="mini-link" data-action="select-all-item" data-item-id="' + item.id + '">หารทุกคน (' + people.length + ' คน)</button>' +
+                                    (count > 1
+                                        ? '<button type="button" class="mini-link" data-action="toggle-shares-panel" data-item-id="' + item.id + '">⚖️ ' + (showSharesPanel ? 'ซ่อนสัดส่วน' : 'ปรับสัดส่วน') + '</button>'
+                                        : '') +
+                                '</div>' +
                                 (count > 0
                                     ? '<button type="button" class="mini-link clear" data-action="clear-item" data-item-id="' + item.id + '">ล้าง</button>'
                                     : '') +
@@ -3025,15 +3459,21 @@
                     const count = validIds.length;
                     if (count > 0) {
                         allocatedSubtotal += item.price;
-                        const splitPrice = item.price / count;
+                        const totalShares = validIds.reduce(function (sum, pid) {
+                            return sum + getPersonShare(item, pid);
+                        }, 0);
                         validIds.forEach(function (pid) {
+                            const share = getPersonShare(item, pid);
+                            const splitPrice = totalShares > 0 ? (item.price * (share / totalShares)) : 0;
                             const target = personTotals.find(function (x) { return x.id === pid; });
                             if (target) {
                                 target.subtotal += splitPrice;
                                 target.breakdown.push({
                                     name: item.name,
                                     splitPrice: splitPrice,
-                                    sharedCount: count
+                                    sharedCount: count,
+                                    share: share,
+                                    totalShares: totalShares
                                 });
                             }
                         });
@@ -3205,9 +3645,12 @@
                             breakdownHtml =
                                 '<div class="breakdown-box"><ul class="breakdown-list">' +
                                 person.breakdown.map(function (b) {
+                                    const shareText = (b.totalShares && b.totalShares > b.sharedCount)
+                                        ? ('(' + b.share + '/' + b.totalShares + ' ส่วน)')
+                                        : (b.sharedCount > 1 ? '(หาร ' + b.sharedCount + ')' : '(จ่ายเต็ม)');
                                     return (
                                         '<li class="breakdown-row">' +
-                                            '<span>• ' + escapeHtml(b.name) + ' <span style="font-size:11.5px;color:var(--text-light);">' + (b.sharedCount > 1 ? '(หาร ' + b.sharedCount + ')' : '(จ่ายเต็ม)') + '</span></span>' +
+                                            '<span>• ' + escapeHtml(b.name) + ' <span style="font-size:11.5px;color:var(--text-light);">' + shareText + '</span></span>' +
                                             '<strong style="color:var(--text-main);flex-shrink:0;">' + formatMoney(b.splitPrice) + ' ฿</strong>' +
                                         '</li>'
                                     );
@@ -3221,19 +3664,24 @@
 
                     return (
                         '<div class="summary-item">' +
-                            '<button type="button" class="summary-row-top" data-action="toggle-person-details" data-person-id="' + person.id + '">' +
-                                '<div class="summary-person-info">' +
-                                    '<div class="avatar-circle" style="background-color:' + person.color + ';">' + escapeHtml(person.name.charAt(0)) + '</div>' +
-                                    '<div style="min-width:0;">' +
-                                        '<div class="summary-person-name">' + escapeHtml(person.name) + '</div>' +
-                                        '<div class="summary-person-count">' + person.breakdown.length + ' รายการ (แตะดูรายการย่อย)</div>' +
+                            '<div style="display:flex;align-items:center;gap:6px;padding-right:10px;">' +
+                                '<button type="button" class="summary-row-top" style="flex:1;min-width:0;" data-action="toggle-person-details" data-person-id="' + person.id + '">' +
+                                    '<div class="summary-person-info">' +
+                                        '<div class="avatar-circle" style="background-color:' + person.color + ';">' + escapeHtml(person.name.charAt(0)) + '</div>' +
+                                        '<div style="min-width:0;">' +
+                                            '<div class="summary-person-name">' + escapeHtml(person.name) + '</div>' +
+                                            '<div class="summary-person-count">' + person.breakdown.length + ' รายการ (แตะดูรายการย่อย)</div>' +
+                                        '</div>' +
                                     '</div>' +
-                                '</div>' +
-                                '<div class="summary-person-right">' +
-                                    '<span class="summary-amount" style="color:' + (person.total > 0 ? person.color : '#94a3b8') + ';">' + formatMoney(person.total) + ' ฿</span>' +
-                                    '<span style="font-size:11px;color:var(--text-light);">' + (isExpanded ? '▲' : '▼') + '</span>' +
-                                '</div>' +
-                            '</button>' +
+                                    '<div class="summary-person-right">' +
+                                        '<span class="summary-amount" style="color:' + (person.total > 0 ? person.color : '#94a3b8') + ';">' + formatMoney(person.total) + ' ฿</span>' +
+                                        '<span style="font-size:11px;color:var(--text-light);">' + (isExpanded ? '▲' : '▼') + '</span>' +
+                                    '</div>' +
+                                '</button>' +
+                                (person.total > 0
+                                    ? '<button type="button" class="btn-qr-person" data-action="show-promptpay-qr" data-person-id="' + person.id + '" title="สร้าง QR พร้อมเพย์">📱 QR</button>'
+                                    : '') +
+                            '</div>' +
                             breakdownHtml +
                         '</div>'
                     );
@@ -3306,7 +3754,7 @@
                 document.getElementById('image-modal').classList.remove('open');
             }
 
-            function copySummaryToClipboard() {
+            function buildSummaryText() {
                 const summary = calculateBillSummary();
                 const subtotal = summary.subtotal;
                 const discountAmount = summary.discountAmount;
@@ -3334,15 +3782,9 @@
                         const parts = p.breakdown.map(function (b) {
                             return b.name + ' (' + formatMoney(b.splitPrice) + ')';
                         });
-                        if (p.discount > 0) {
-                            parts.push('ส่วนลด -' + formatMoney(p.discount));
-                        }
-                        if (p.serviceCharge > 0) {
-                            parts.push('SC +' + formatMoney(p.serviceCharge));
-                        }
-                        if (p.vat > 0) {
-                            parts.push('VAT +' + formatMoney(p.vat));
-                        }
+                        if (p.discount > 0) parts.push('ส่วนลด -' + formatMoney(p.discount));
+                        if (p.serviceCharge > 0) parts.push('SC +' + formatMoney(p.serviceCharge));
+                        if (p.vat > 0) parts.push('VAT +' + formatMoney(p.vat));
                         text += '   └ ' + parts.join(', ') + '\n';
                     } else {
                         text += '   └ (ไม่มีรายการ)\n';
@@ -3354,13 +3796,25 @@
                     text += '⚠️ ยอดที่ยังไม่ถูกจัดสรร: ' + formatMoney(grandTotal - allocatedTotal) + ' บาท\n';
                 }
 
+                const ppEl = document.getElementById('promptpay-id-input');
+                const ppId = ppEl ? ppEl.value.trim() : '';
+                if (ppId) {
+                    text += '------------------------\n';
+                    text += '📱 พร้อมเพย์: ' + ppId + '\n';
+                }
+
                 const payNoteEl = document.getElementById('payment-note-input');
                 const payNote = payNoteEl ? payNoteEl.value.trim() : '';
                 if (payNote) {
-                    text += '------------------------\n';
+                    if (!ppId) text += '------------------------\n';
                     text += '💳 ช่องทางโอนเงิน: ' + payNote + '\n';
                 }
 
+                return text;
+            }
+
+            function copySummaryToClipboard() {
+                const text = buildSummaryText();
                 const textarea = document.createElement('textarea');
                 textarea.value = text;
                 textarea.style.position = 'fixed';
@@ -3377,6 +3831,544 @@
                 document.body.removeChild(textarea);
             }
 
+            function shareSummaryToLineDirect() {
+                const text = buildSummaryText();
+                const url = 'https://line.me/R/share?text=' + encodeURIComponent(text);
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+
+            // --- EMVCo PromptPay Payload & Pure-JS QR Encoder (ISO 18004, ECC M, Ver 1-7) ---
+            function crc16Ccitt(str) {
+                let crc = 0xFFFF;
+                for (let i = 0; i < str.length; i++) {
+                    crc ^= (str.charCodeAt(i) & 0xff) << 8;
+                    for (let j = 0; j < 8; j++) {
+                        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+                        crc &= 0xFFFF;
+                    }
+                }
+                return ('0000' + crc.toString(16).toUpperCase()).slice(-4);
+            }
+
+            function emvTag(id, val) {
+                const len = ('00' + String(val.length)).slice(-2);
+                return id + len + val;
+            }
+
+            function normalizePromptPayTarget(raw) {
+                const digits = String(raw || '').replace(/\D/g, '');
+                if (digits.length === 10 && digits.charAt(0) === '0') {
+                    return { subtag: '01', formatted: '0066' + digits.slice(1), display: digits };
+                }
+                if (digits.length === 13) {
+                    return { subtag: '02', formatted: digits, display: digits };
+                }
+                if (digits.length === 15) {
+                    return { subtag: '03', formatted: digits, display: digits };
+                }
+                return null;
+            }
+
+            function buildPromptPayPayload(rawTarget, amount) {
+                const target = normalizePromptPayTarget(rawTarget);
+                if (!target) return null;
+                const amtNum = Math.round((parseFloat(amount) || 0) * 100) / 100;
+                const merchantInfo = emvTag('00', 'A000000677010111') + emvTag(target.subtag, target.formatted);
+                let payload =
+                    emvTag('00', '01') +
+                    emvTag('01', amtNum > 0 ? '12' : '11') +
+                    emvTag('29', merchantInfo) +
+                    emvTag('53', '764') +
+                    (amtNum > 0 ? emvTag('54', amtNum.toFixed(2)) : '') +
+                    emvTag('58', 'TH') +
+                    '6304';
+                return payload + crc16Ccitt(payload);
+            }
+
+            function encodeQrMatrix(text) {
+                const bytes = [];
+                for (let i = 0; i < text.length; i++) {
+                    bytes.push(text.charCodeAt(i) & 0xff);
+                }
+
+                // Versions 1..7 ECC Level M: [totalDataCodewords, ecPerBlock, blocks]
+                const VER_M = [
+                    null,
+                    [16, 10, 1],
+                    [28, 16, 1],
+                    [44, 26, 1],
+                    [64, 18, 2],
+                    [86, 24, 2],
+                    [108, 16, 4],
+                    [124, 18, 4]
+                ];
+
+                let ver = 1;
+                while (ver <= 7 && (bytes.length + 2) > VER_M[ver][0]) ver++;
+                if (ver > 7) ver = 7;
+
+                const spec = VER_M[ver];
+                const totalData = spec[0];
+                const ecLen = spec[1];
+                const numBlocks = spec[2];
+
+                // Build bit buffer (Byte mode = 0100)
+                const bits = [];
+                function pushBits(val, len) {
+                    for (let b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1);
+                }
+                pushBits(4, 4);
+                pushBits(bytes.length, 8);
+                for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+                for (let i = 0; i < 4 && bits.length < totalData * 8; i++) bits.push(0);
+                while (bits.length % 8 !== 0) bits.push(0);
+
+                const dataBytes = [];
+                for (let i = 0; i < bits.length; i += 8) {
+                    let v = 0;
+                    for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+                    dataBytes.push(v);
+                }
+                const pads = [0xEC, 0x11];
+                let pIdx = 0;
+                while (dataBytes.length < totalData) {
+                    dataBytes.push(pads[pIdx % 2]);
+                    pIdx++;
+                }
+
+                // GF(256) exp/log tables (0x11d)
+                const GF_EXP = new Array(512);
+                const GF_LOG = new Array(256);
+                let x = 1;
+                for (let i = 0; i < 255; i++) {
+                    GF_EXP[i] = x;
+                    GF_LOG[x] = i;
+                    x <<= 1;
+                    if (x & 0x100) x ^= 0x11d;
+                }
+                for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+                function gfMul(a, b) {
+                    if (a === 0 || b === 0) return 0;
+                    return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+                }
+
+                function rsGenPoly(deg) {
+                    let poly = [1];
+                    for (let i = 0; i < deg; i++) {
+                        const next = new Array(poly.length + 1).fill(0);
+                        for (let j = 0; j < poly.length; j++) {
+                            next[j] ^= poly[j];
+                            next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
+                        }
+                        poly = next;
+                    }
+                    return poly;
+                }
+
+                function rsRemainder(msg, gen) {
+                    const res = msg.slice().concat(new Array(gen.length - 1).fill(0));
+                    for (let i = 0; i < msg.length; i++) {
+                        const coef = res[i];
+                        if (coef !== 0) {
+                            for (let j = 1; j < gen.length; j++) {
+                                res[i + j] ^= gfMul(gen[j], coef);
+                            }
+                        }
+                    }
+                    return res.slice(msg.length);
+                }
+
+                const gen = rsGenPoly(ecLen);
+                const blockBase = Math.floor(totalData / numBlocks);
+                const extraBlocks = totalData % numBlocks;
+                const dataBlocks = [];
+                const ecBlocks = [];
+                let offset = 0;
+                for (let b = 0; b < numBlocks; b++) {
+                    const bLen = blockBase + (b >= numBlocks - extraBlocks ? 1 : 0);
+                    const slice = dataBytes.slice(offset, offset + bLen);
+                    offset += bLen;
+                    dataBlocks.push(slice);
+                    ecBlocks.push(rsRemainder(slice, gen));
+                }
+
+                const finalBytes = [];
+                const maxDataLen = blockBase + (extraBlocks > 0 ? 1 : 0);
+                for (let i = 0; i < maxDataLen; i++) {
+                    for (let b = 0; b < numBlocks; b++) {
+                        if (i < dataBlocks[b].length) finalBytes.push(dataBlocks[b][i]);
+                    }
+                }
+                for (let i = 0; i < ecLen; i++) {
+                    for (let b = 0; b < numBlocks; b++) {
+                        finalBytes.push(ecBlocks[b][i]);
+                    }
+                }
+
+                const size = ver * 4 + 17;
+                const mat = Array.from({ length: size }, function () { return new Array(size).fill(null); });
+                const reserved = Array.from({ length: size }, function () { return new Array(size).fill(false); });
+
+                function setMod(r, c, val, isRes) {
+                    if (r < 0 || c < 0 || r >= size || c >= size) return;
+                    mat[r][c] = val ? 1 : 0;
+                    if (isRes) reserved[r][c] = true;
+                }
+
+                function drawFinder(r, c) {
+                    for (let dr = -1; dr <= 7; dr++) {
+                        for (let dc = -1; dc <= 7; dc++) {
+                            const rr = r + dr, cc = c + dc;
+                            if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+                            const in7 = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                            const dark = in7 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                            setMod(rr, cc, dark, true);
+                        }
+                    }
+                }
+
+                drawFinder(0, 0);
+                drawFinder(0, size - 7);
+                drawFinder(size - 7, 0);
+
+                // Timing patterns
+                for (let i = 8; i < size - 8; i++) {
+                    setMod(6, i, i % 2 === 0, true);
+                    setMod(i, 6, i % 2 === 0, true);
+                }
+
+                // Alignment patterns
+                const ALIGN_POS = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38]][ver];
+                for (let i = 0; i < ALIGN_POS.length; i++) {
+                    for (let j = 0; j < ALIGN_POS.length; j++) {
+                        const r = ALIGN_POS[i], c = ALIGN_POS[j];
+                        if (reserved[r][c]) continue;
+                        for (let dr = -2; dr <= 2; dr++) {
+                            for (let dc = -2; dc <= 2; dc++) {
+                                const dark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                                setMod(r + dr, c + dc, dark, true);
+                            }
+                        }
+                    }
+                }
+
+                // Dark module & reserve format info
+                setMod(size - 8, 8, true, true);
+                for (let i = 0; i < 9; i++) {
+                    if (i !== 6) {
+                        reserved[8][i] = true;
+                        reserved[i][8] = true;
+                    }
+                }
+                for (let i = size - 8; i < size; i++) {
+                    reserved[8][i] = true;
+                    reserved[i][8] = true;
+                }
+                if (ver >= 7) {
+                    for (let i = 0; i < 6; i++) {
+                        for (let j = 0; j < 3; j++) {
+                            reserved[i][size - 11 + j] = true;
+                            reserved[size - 11 + j][i] = true;
+                        }
+                    }
+                }
+
+                // Place data bits zigzag
+                const dataBits = [];
+                for (let i = 0; i < finalBytes.length; i++) {
+                    for (let b = 7; b >= 0; b--) dataBits.push((finalBytes[i] >>> b) & 1);
+                }
+                let bitIdx = 0;
+                let dirUp = true;
+                for (let col = size - 1; col > 0; col -= 2) {
+                    if (col === 6) col--;
+                    for (let step = 0; step < size; step++) {
+                        const row = dirUp ? (size - 1 - step) : step;
+                        for (let dx = 0; dx < 2; dx++) {
+                            const cc = col - dx;
+                            if (!reserved[row][cc]) {
+                                mat[row][cc] = (bitIdx < dataBits.length) ? dataBits[bitIdx++] : 0;
+                            }
+                        }
+                    }
+                    dirUp = !dirUp;
+                }
+
+                // Version 7 info bits (0x07C94)
+                if (ver === 7) {
+                    const vInfo = 0x07C94;
+                    for (let i = 0; i < 18; i++) {
+                        const bit = (vInfo >>> i) & 1;
+                        const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+                        mat[r][c] = bit;
+                        mat[c][r] = bit;
+                    }
+                }
+
+                // Apply best mask (0..7) for ECC M (00)
+                function maskCond(m, r, c) {
+                    if (m === 0) return (r + c) % 2 === 0;
+                    if (m === 1) return r % 2 === 0;
+                    if (m === 2) return c % 3 === 0;
+                    if (m === 3) return (r + c) % 3 === 0;
+                    if (m === 4) return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+                    if (m === 5) return ((r * c) % 2 + (r * c) % 3) === 0;
+                    if (m === 6) return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+                    return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+                }
+
+                function buildFormatBits(maskId) {
+                    const data5 = (0 << 3) | maskId; // ECC M = 00
+                    let rem = data5 << 10;
+                    const g = 0x537;
+                    for (let i = 14; i >= 10; i--) {
+                        if (rem & (1 << i)) rem ^= g << (i - 10);
+                    }
+                    return ((data5 << 10) | rem) ^ 0x5412;
+                }
+
+                let bestMat = null;
+                let bestScore = Infinity;
+                for (let m = 0; m < 8; m++) {
+                    const cand = mat.map(function (row, r) {
+                        return row.map(function (val, c) {
+                            return reserved[r][c] ? val : (val ^ (maskCond(m, r, c) ? 1 : 0));
+                        });
+                    });
+                    const fmt = buildFormatBits(m);
+                    for (let i = 0; i <= 5; i++) cand[8][i] = (fmt >>> i) & 1;
+                    cand[8][7] = (fmt >>> 6) & 1;
+                    cand[8][8] = (fmt >>> 7) & 1;
+                    cand[7][8] = (fmt >>> 8) & 1;
+                    for (let i = 9; i < 15; i++) cand[14 - i][8] = (fmt >>> i) & 1;
+                    for (let i = 0; i < 8; i++) cand[size - 1 - i][8] = (fmt >>> i) & 1;
+                    for (let i = 8; i < 15; i++) cand[8][size - 15 + i] = (fmt >>> i) & 1;
+
+                    // Simple penalty score (runs + 2x2 blocks)
+                    let score = 0;
+                    for (let r = 0; r < size; r++) {
+                        let run = 1;
+                        for (let c = 1; c < size; c++) {
+                            if (cand[r][c] === cand[r][c - 1]) {
+                                run++;
+                                if (run === 5) score += 3;
+                                else if (run > 5) score += 1;
+                            } else run = 1;
+                        }
+                    }
+                    for (let c = 0; c < size; c++) {
+                        let run = 1;
+                        for (let r = 1; r < size; r++) {
+                            if (cand[r][c] === cand[r - 1][c]) {
+                                run++;
+                                if (run === 5) score += 3;
+                                else if (run > 5) score += 1;
+                            } else run = 1;
+                        }
+                    }
+                    for (let r = 0; r < size - 1; r++) {
+                        for (let c = 0; c < size - 1; c++) {
+                            const v = cand[r][c];
+                            if (v === cand[r][c + 1] && v === cand[r + 1][c] && v === cand[r + 1][c + 1]) score += 3;
+                        }
+                    }
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestMat = cand;
+                    }
+                }
+                return bestMat;
+            }
+
+            function drawQrToCanvas(canvas, text) {
+                const matrix = encodeQrMatrix(text);
+                const n = matrix.length;
+                const quiet = 3;
+                const total = n + quiet * 2;
+                const px = Math.floor(220 / total) || 4;
+                const dim = total * px;
+                canvas.width = dim;
+                canvas.height = dim;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, dim, dim);
+                ctx.fillStyle = '#0f172a';
+                for (let r = 0; r < n; r++) {
+                    for (let c = 0; c < n; c++) {
+                        if (matrix[r][c]) {
+                            ctx.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+                        }
+                    }
+                }
+            }
+
+            let activeQrPersonName = 'promptpay';
+            function openQrModal(personId) {
+                const ppInput = document.getElementById('promptpay-id-input');
+                let ppRaw = ppInput ? ppInput.value.trim() : '';
+                if (!ppRaw) {
+                    const payNote = (document.getElementById('payment-note-input') || {}).value || '';
+                    const found = payNote.replace(/[-\s]/g, '').match(/(0\d{9}|\d{13})/);
+                    if (found) ppRaw = found[1];
+                }
+                const target = normalizePromptPayTarget(ppRaw);
+                if (!target) {
+                    showToast('กรุณากรอกเบอร์พร้อมเพย์ (10 หลัก) หรือเลขบัตร (13 หลัก) ก่อนครับ', 'warn');
+                    if (ppInput) ppInput.focus();
+                    return;
+                }
+
+                const summary = calculateBillSummary();
+                const person = summary.personTotals.find(function (p) { return p.id === personId; });
+                if (!person) return;
+
+                const payload = buildPromptPayPayload(target.display, person.total);
+                if (!payload) return;
+
+                activeQrPersonName = person.name;
+                document.getElementById('qr-person-name').textContent = person.name;
+                document.getElementById('qr-amount-text').textContent = formatMoney(person.total) + ' ฿';
+                document.getElementById('qr-target-text').textContent = 'พร้อมเพย์: ' + target.display;
+                drawQrToCanvas(document.getElementById('qr-canvas'), payload);
+                document.getElementById('qr-modal').classList.add('open');
+            }
+
+            function closeQrModal() {
+                document.getElementById('qr-modal').classList.remove('open');
+            }
+
+            function downloadQrPng() {
+                const canvas = document.getElementById('qr-canvas');
+                if (!canvas) return;
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = 'promptpay-' + activeQrPersonName + '.png';
+                a.click();
+            }
+
+            // --- Summary Image Card Exporter ---
+            let summaryImageDataUrl = '';
+            function openSummaryImageModal() {
+                const summary = calculateBillSummary();
+                const canvas = document.createElement('canvas');
+                const scale = 2;
+                const w = 420;
+                const rows = summary.personTotals;
+                const hasAdj = summary.discountAmount > 0 || summary.serviceChargeAmount > 0 || summary.vatAmount > 0;
+                const headerH = 92;
+                const metaH = hasAdj ? 96 : 56;
+                const rowH = 44;
+                const payNote = ((document.getElementById('payment-note-input') || {}).value || '').trim();
+                const ppId = ((document.getElementById('promptpay-id-input') || {}).value || '').trim();
+                const footerH = (payNote || ppId) ? 66 : 28;
+                const h = headerH + metaH + (rows.length * rowH) + footerH + 36;
+
+                canvas.width = w * scale;
+                canvas.height = h * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.scale(scale, scale);
+
+                // Background
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(0, 0, w, h);
+
+                // Top gradient banner
+                const grad = ctx.createLinearGradient(0, 0, w, headerH);
+                grad.addColorStop(0, '#4f46e5');
+                grad.addColorStop(1, '#7c3aed');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, headerH);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 18px sans-serif';
+                ctx.fillText('สรุปยอดหารค่าอาหาร', 20, 38);
+                ctx.font = '600 12px sans-serif';
+                ctx.fillStyle = '#e0e7ff';
+                ctx.fillText('Smart Bill Splitter • ' + people.length + ' คน • ' + items.length + ' รายการ', 20, 62);
+
+                // Grand Total Pill
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.fillRect(w - 148, 22, 128, 48);
+                ctx.fillStyle = '#e0e7ff';
+                ctx.font = '600 11px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('ยอดรวมสุทธิ', w - 28, 40);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 17px sans-serif';
+                ctx.fillText(formatMoney(summary.grandTotal) + ' ฿', w - 28, 60);
+                ctx.textAlign = 'left';
+
+                let y = headerH + 16;
+                if (hasAdj) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(16, y, w - 32, 74);
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.strokeRect(16, y, w - 32, 74);
+                    ctx.font = '600 12px sans-serif';
+                    ctx.fillStyle = '#475569';
+                    const adjParts = ['ยอดอาหาร ' + formatMoney(summary.subtotal) + ' ฿'];
+                    if (summary.discountAmount > 0) adjParts.push('ส่วนลด -' + formatMoney(summary.discountAmount));
+                    if (summary.serviceChargeAmount > 0) adjParts.push('SC +' + formatMoney(summary.serviceChargeAmount));
+                    if (summary.vatAmount > 0) adjParts.push('VAT +' + formatMoney(summary.vatAmount));
+                    ctx.fillText(adjParts.slice(0, 2).join('  •  '), 28, y + 28);
+                    if (adjParts.length > 2) ctx.fillText(adjParts.slice(2).join('  •  '), 28, y + 52);
+                    y += 86;
+                } else {
+                    y += 8;
+                }
+
+                // Person rows
+                rows.forEach(function (p) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(16, y, w - 32, rowH - 6);
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.strokeRect(16, y, w - 32, rowH - 6);
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(34, y + 19, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '700 13.5px sans-serif';
+                    ctx.fillText(p.name, 50, y + 23);
+
+                    ctx.fillStyle = '#4f46e5';
+                    ctx.font = '800 14px sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(formatMoney(p.total) + ' ฿', w - 28, y + 24);
+                    ctx.textAlign = 'left';
+                    y += rowH;
+                });
+
+                if (ppId || payNote) {
+                    y += 6;
+                    ctx.fillStyle = '#eef2ff';
+                    ctx.fillRect(16, y, w - 32, 46);
+                    ctx.fillStyle = '#3730a3';
+                    ctx.font = '700 12px sans-serif';
+                    if (ppId) ctx.fillText('พร้อมเพย์: ' + ppId, 28, y + 19);
+                    if (payNote) ctx.fillText(payNote, 28, y + (ppId ? 37 : 27));
+                }
+
+                summaryImageDataUrl = canvas.toDataURL('image/png');
+                document.getElementById('summary-img-preview').src = summaryImageDataUrl;
+                document.getElementById('summary-img-modal').classList.add('open');
+            }
+
+            function closeSummaryImgModal() {
+                document.getElementById('summary-img-modal').classList.remove('open');
+            }
+
+            function downloadSummaryPng() {
+                if (!summaryImageDataUrl) return;
+                const a = document.createElement('a');
+                a.href = summaryImageDataUrl;
+                a.download = 'smart-bill-summary.png';
+                a.click();
+            }
+
             // --- Top-Level Event Delegation ---
             document.addEventListener('click', function (e) {
                 try {
@@ -3388,6 +4380,14 @@
                         closeImageModal();
                         return;
                     }
+                    if (e.target && e.target.id === 'qr-modal') {
+                        closeQrModal();
+                        return;
+                    }
+                    if (e.target && e.target.id === 'summary-img-modal') {
+                        closeSummaryImgModal();
+                        return;
+                    }
 
                     const actionEl = e.target.closest('[data-action]');
                     if (!actionEl) return;
@@ -3397,6 +4397,9 @@
                     const personId = parseInt(actionEl.getAttribute('data-person-id'), 10);
 
                     switch (action) {
+                        case 'toggle-theme':
+                            toggleTheme();
+                            break;
                         case 'switch-mode':
                             switchOcrMode(actionEl.getAttribute('data-mode'));
                             break;
@@ -3491,9 +4494,28 @@
                             }
                             break;
                         }
+                        case 'toggle-shares-panel':
+                            expandedSharesItemId = (expandedSharesItemId === itemId) ? null : itemId;
+                            renderItems();
+                            break;
+                        case 'inc-share':
+                            setPersonShare(itemId, personId, 1);
+                            break;
+                        case 'dec-share':
+                            setPersonShare(itemId, personId, -1);
+                            break;
                         case 'toggle-person-details':
                             expandedPersonId = (expandedPersonId === personId) ? null : personId;
                             renderSummary();
+                            break;
+                        case 'show-promptpay-qr':
+                            openQrModal(personId);
+                            break;
+                        case 'close-qr-modal':
+                            closeQrModal();
+                            break;
+                        case 'download-qr-png':
+                            downloadQrPng();
                             break;
                         case 'set-discount-type':
                             setDiscountType(actionEl.getAttribute('data-discount-type'));
@@ -3506,6 +4528,18 @@
                             break;
                         case 'copy-summary':
                             copySummaryToClipboard();
+                            break;
+                        case 'share-line-direct':
+                            shareSummaryToLineDirect();
+                            break;
+                        case 'open-summary-image':
+                            openSummaryImageModal();
+                            break;
+                        case 'close-summary-img-modal':
+                            closeSummaryImgModal();
+                            break;
+                        case 'download-summary-png':
+                            downloadSummaryPng();
                             break;
                     }
                 } catch (err) {
@@ -3529,6 +4563,8 @@
                     } else if (e.target && e.target.id === 'vat-rate-input') {
                         vatRate = Math.min(100, Math.max(0, parseFloat(e.target.value) || 0));
                         if (vatEnabled) renderSummary();
+                    } else if (e.target && e.target.id === 'promptpay-id-input') {
+                        safeStorage.setItem(STORAGE_KEY_PROMPTPAY, e.target.value);
                     } else if (e.target && e.target.id === 'payment-note-input') {
                         safeStorage.setItem(STORAGE_KEY_PAY, e.target.value);
                     }
