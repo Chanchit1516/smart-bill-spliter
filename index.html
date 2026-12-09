@@ -1686,19 +1686,22 @@
             --bg-page: #0b1120;
             --bg-card: #111827;
             --bg-subtle: #1e293b;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --text-light: #64748b;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-light: #94a3b8;
             --border-color: #293548;
-            --primary: #818cf8;
-            --primary-dark: #6366f1;
-            --primary-soft: rgba(99, 102, 241, 0.16);
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --primary: #a5b4fc;
+            --primary-dark: #818cf8;
+            --primary-soft: rgba(99, 102, 241, 0.22);
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #fb7185;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
         }
 
         html[data-theme="dark"] .app-header,
         html[data-theme="dark"] .mobile-bar {
-            background: rgba(17, 24, 39, 0.94);
+            background: rgba(17, 24, 39, 0.95);
         }
 
         html[data-theme="dark"] .card-header,
@@ -1706,6 +1709,11 @@
         html[data-theme="dark"] .item-footer,
         html[data-theme="dark"] .totals-footer {
             border-color: #1f2937;
+        }
+
+        html[data-theme="dark"] .js-status-pill.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
         }
 
         html[data-theme="dark"] .mode-tabs,
@@ -1727,41 +1735,53 @@
         html[data-theme="dark"] .form-control,
         html[data-theme="dark"] .person-name-input:focus {
             background: #0f172a;
-            color: #f1f5f9;
+            color: #f8fafc;
+            border-color: #334155;
+        }
+
+        html[data-theme="dark"] input::placeholder,
+        html[data-theme="dark"] textarea::placeholder {
+            color: #94a3b8;
+            opacity: 1;
+        }
+
+        html[data-theme="dark"] .btn-chip-muted {
+            color: #cbd5e1;
             border-color: #334155;
         }
 
         html[data-theme="dark"] .item-card.unassigned {
-            background: rgba(217, 119, 6, 0.1);
-            border-color: rgba(245, 158, 11, 0.45);
+            background: rgba(217, 119, 6, 0.12);
+            border-color: rgba(251, 191, 36, 0.45);
         }
 
         html[data-theme="dark"] .btn-secondary-sm,
         html[data-theme="dark"] .item-num,
         html[data-theme="dark"] .count-pill {
             background: #1e293b;
-            color: #cbd5e1;
+            color: #e2e8f0;
         }
 
         html[data-theme="dark"] .quick-bar {
-            background: rgba(99, 102, 241, 0.14);
-            border-color: rgba(129, 140, 248, 0.3);
+            background: rgba(99, 102, 241, 0.16);
+            border-color: rgba(165, 180, 252, 0.3);
         }
 
         html[data-theme="dark"] .quick-bar-label {
-            color: #c7d2fe;
+            color: #e0e7ff;
         }
 
         html[data-theme="dark"] .btn-chip,
         html[data-theme="dark"] .btn-save-img,
         html[data-theme="dark"] .btn-qr-person,
         html[data-theme="dark"] .people-collapse-btn {
-            border-color: rgba(129, 140, 248, 0.35);
+            border-color: rgba(165, 180, 252, 0.38);
+            color: #c7d2fe;
         }
 
         html[data-theme="dark"] .toggle-pill {
             background: #1e293b;
-            color: #cbd5e1;
+            color: #e2e8f0;
         }
 
         html[data-theme="dark"] .toggle-pill.selected {
@@ -1769,15 +1789,55 @@
         }
 
         html[data-theme="dark"] .alert-warn {
-            background: rgba(217, 119, 6, 0.14);
-            border-color: rgba(245, 158, 11, 0.35);
-            color: #fcd34d;
+            background: rgba(217, 119, 6, 0.16);
+            border-color: rgba(251, 191, 36, 0.4);
+            color: #fde68a;
         }
 
         html[data-theme="dark"] .alert-ok {
-            background: rgba(5, 150, 105, 0.15);
-            border-color: rgba(16, 185, 129, 0.35);
-            color: #6ee7b7;
+            background: rgba(5, 150, 105, 0.18);
+            border-color: rgba(52, 211, 153, 0.4);
+            color: #a7f3d0;
+        }
+
+        html[data-theme="dark"] .status-banner.info {
+            background: rgba(99, 102, 241, 0.18);
+            border-color: rgba(165, 180, 252, 0.35);
+            color: #e0e7ff;
+        }
+
+        html[data-theme="dark"] .status-banner.success {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(52, 211, 153, 0.35);
+            color: #a7f3d0;
+        }
+
+        html[data-theme="dark"] .status-banner.error {
+            background: rgba(244, 63, 94, 0.18);
+            border-color: rgba(251, 113, 133, 0.38);
+            color: #fecdd3;
+        }
+
+        html[data-theme="dark"] #tesseract-config-panel {
+            background: rgba(16, 185, 129, 0.14) !important;
+            border-color: rgba(52, 211, 153, 0.38) !important;
+        }
+
+        html[data-theme="dark"] #tesseract-config-panel p,
+        html[data-theme="dark"] #tesseract-config-panel label {
+            color: #a7f3d0 !important;
+        }
+
+        html[data-theme="dark"] #tesseract-lang-select {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: rgba(52, 211, 153, 0.45) !important;
+        }
+
+        html[data-theme="dark"] #item-qty-helper {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
         }
 
         .hidden {
