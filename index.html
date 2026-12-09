@@ -2378,19 +2378,19 @@
 
     <!-- Modal: Summary Card Image Preview -->
     <div id="summary-img-modal" class="modal-backdrop">
-        <div class="modal-card" style="max-width: 440px; padding: 14px;">
-            <div class="card-header" style="margin-bottom: 10px;">
-                <span class="card-title">🖼️ รูปสรุปยอดหารค่าอาหาร</span>
-                <button type="button" data-action="close-summary-img-modal" style="font-size: 24px; color: var(--text-muted); padding: 0 8px;">×</button>
+        <div class="modal-card" style="max-width: 440px; padding: 14px; background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0;">
+            <div class="card-header" style="margin-bottom: 10px; border-bottom: 1px solid #f1f5f9;">
+                <span class="card-title" style="color: #0f172a;">🖼️ รูปสรุปยอดหารค่าอาหาร</span>
+                <button type="button" data-action="close-summary-img-modal" style="font-size: 24px; color: #475569; padding: 0 8px;">×</button>
             </div>
-            <div style="max-height: 68vh; overflow: auto; text-align: center; background: var(--bg-subtle); border-radius: 12px; padding: 8px;">
-                <img id="summary-img-preview" src="" alt="รูปสรุปยอดหารค่าอาหาร" style="max-width: 100%; height: auto; border-radius: 10px; box-shadow: var(--shadow-sm);">
+            <div style="max-height: 68vh; overflow: auto; text-align: center; background: #f8fafc; border-radius: 12px; padding: 8px; border: 1px solid #e2e8f0;">
+                <img id="summary-img-preview" src="" alt="รูปสรุปยอดหารค่าอาหาร" style="max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 1px 3px rgba(15,23,42,0.08);">
             </div>
             <div class="modal-actions" style="justify-content: space-between; margin-top: 12px;">
-                <span style="font-size: 11.5px; color: var(--text-muted);">แตะค้างที่รูปเพื่อบันทึกได้ทันที</span>
+                <span style="font-size: 11.5px; color: #64748b;">แตะค้างที่รูปเพื่อบันทึกได้ทันที</span>
                 <div style="display: flex; gap: 8px;">
-                    <button type="button" class="btn-secondary-sm" data-action="close-summary-img-modal">ปิด</button>
-                    <button type="button" class="btn-primary" data-action="download-summary-png">💾 ดาวน์โหลด PNG</button>
+                    <button type="button" class="btn-secondary-sm" data-action="close-summary-img-modal" style="background: #f1f5f9; color: #334155;">ปิด</button>
+                    <button type="button" class="btn-primary" data-action="download-summary-png" style="background: #4f46e5; color: #ffffff;">💾 ดาวน์โหลด PNG</button>
                 </div>
             </div>
         </div>
