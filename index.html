@@ -3836,40 +3836,36 @@
                 } else {
                     text += 'ยอดรวมทั้งบิล: ' + formatMoney(grandTotal) + ' บาท\n';
                 }
-                text += '------------------------\n';
+                text += '━━━━━━━━━━━━━━━\n';
 
-                personTotals.forEach(function (p) {
-                    text += '👤 ' + p.name + ': ' + formatMoney(p.total) + ' บาท\n';
+                personTotals.forEach(function (p, idx) {
+                    text += '👤 ' + p.name + ' — ' + formatMoney(p.total) + ' บาท\n';
                     if (p.breakdown.length > 0) {
-                        const parts = p.breakdown.map(function (b) {
-                            return b.name + ' (' + formatMoney(b.splitPrice) + ')';
+                        p.breakdown.forEach(function (b) {
+                            text += '  • ' + b.name + ' (' + formatMoney(b.splitPrice) + ')\n';
                         });
-                        if (p.discount > 0) parts.push('ส่วนลด -' + formatMoney(p.discount));
-                        if (p.serviceCharge > 0) parts.push('SC +' + formatMoney(p.serviceCharge));
-                        if (p.vat > 0) parts.push('VAT +' + formatMoney(p.vat));
-                        text += '   └ ' + parts.join(', ') + '\n';
+                        if (p.discount > 0) text += '  • ส่วนลด (-' + formatMoney(p.discount) + ')\n';
+                        if (p.serviceCharge > 0) text += '  • Service Charge (+' + formatMoney(p.serviceCharge) + ')\n';
+                        if (p.vat > 0) text += '  • VAT (+' + formatMoney(p.vat) + ')\n';
                     } else {
-                        text += '   └ (ไม่มีรายการ)\n';
+                        text += '  • (ไม่มีรายการ)\n';
                     }
+                    if (idx < personTotals.length - 1) text += '\n';
                 });
 
                 if (grandTotal - allocatedTotal > 0.01) {
-                    text += '------------------------\n';
+                    text += '━━━━━━━━━━━━━━━\n';
                     text += '⚠️ ยอดที่ยังไม่ถูกจัดสรร: ' + formatMoney(grandTotal - allocatedTotal) + ' บาท\n';
                 }
 
                 const ppEl = document.getElementById('promptpay-id-input');
                 const ppId = ppEl ? ppEl.value.trim() : '';
-                if (ppId) {
-                    text += '------------------------\n';
-                    text += '📱 พร้อมเพย์: ' + ppId + '\n';
-                }
-
                 const payNoteEl = document.getElementById('payment-note-input');
                 const payNote = payNoteEl ? payNoteEl.value.trim() : '';
-                if (payNote) {
-                    if (!ppId) text += '------------------------\n';
-                    text += '💳 ช่องทางโอนเงิน: ' + payNote + '\n';
+                if (ppId || payNote) {
+                    text += '━━━━━━━━━━━━━━━\n';
+                    if (ppId) text += '📱 พร้อมเพย์: ' + ppId + '\n';
+                    if (payNote) text += '💳 ช่องทางโอนเงิน: ' + payNote + '\n';
                 }
 
                 return text;
