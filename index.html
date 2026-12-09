@@ -1189,6 +1189,97 @@
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
 
+        /* Service Charge & VAT Controls */
+        .charges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 9px;
+        }
+
+        .charge-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .charge-card.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .charge-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-align: left;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .charge-card.active .charge-toggle-btn {
+            color: var(--primary);
+        }
+
+        .charge-check {
+            width: 17px;
+            height: 17px;
+            border-radius: 5px;
+            border: 1.5px solid #cbd5e1;
+            background: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .charge-card.active .charge-check {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .charge-rate-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .charge-rate-input {
+            width: 42px;
+            padding: 4px 5px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #fff;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .charge-rate-input:focus {
+            border-color: var(--primary);
+        }
+
+        .charge-pct-unit {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
         /* Optional PromptPay / Bank Account Note for LINE Message */
         .payment-note-box {
             margin-top: 14px;
@@ -1728,10 +1819,10 @@
                 <span style="font-size: 11.5px; color: var(--text-light);">แตะชื่อเพื่อดูรายการย่อย</span>
             </div>
 
-            <!-- Discount Box -->
+            <!-- Discount, Service Charge & VAT Box -->
             <div class="discount-box">
                 <label class="payment-note-label" for="discount-value-input">
-                    🏷️ ส่วนลดทั้งบิล (เฉลี่ยลดตามสัดส่วนยอดของแต่ละคน)
+                    🏷️ ส่วนลด & ค่าบริการ / ภาษี (คำนวณตามสัดส่วนยอดของแต่ละคน)
                 </label>
                 <div class="discount-row">
                     <input
@@ -1740,11 +1831,33 @@
                         class="discount-input"
                         min="0"
                         step="any"
-                        placeholder="0 (ไม่มีส่วนลด)"
+                        placeholder="ส่วนลด 0 (ไม่มีส่วนลด)"
                     >
                     <div class="discount-type-toggle" role="group" aria-label="ประเภทส่วนลด">
                         <button type="button" id="discount-btn-baht" class="discount-type-btn active" data-action="set-discount-type" data-discount-type="baht">฿ บาท</button>
                         <button type="button" id="discount-btn-percent" class="discount-type-btn" data-action="set-discount-type" data-discount-type="percent">%</button>
+                    </div>
+                </div>
+                <div class="charges-grid">
+                    <div id="sc-card" class="charge-card">
+                        <button type="button" class="charge-toggle-btn" data-action="toggle-sc" aria-pressed="false">
+                            <span id="sc-check" class="charge-check"></span>
+                            <span>Service</span>
+                        </button>
+                        <div class="charge-rate-wrap">
+                            <input type="number" id="sc-rate-input" class="charge-rate-input" min="0" max="100" step="any" value="10" aria-label="เปอร์เซ็นต์ Service Charge">
+                            <span class="charge-pct-unit">%</span>
+                        </div>
+                    </div>
+                    <div id="vat-card" class="charge-card">
+                        <button type="button" class="charge-toggle-btn" data-action="toggle-vat" aria-pressed="false">
+                            <span id="vat-check" class="charge-check"></span>
+                            <span>VAT</span>
+                        </button>
+                        <div class="charge-rate-wrap">
+                            <input type="number" id="vat-rate-input" class="charge-rate-input" min="0" max="100" step="any" value="7" aria-label="เปอร์เซ็นต์ VAT">
+                            <span class="charge-pct-unit">%</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1766,12 +1879,20 @@
 
             <div class="totals-footer">
                 <div id="summary-subtotal-row" class="total-line hidden">
-                    <span>ยอดก่อนส่วนลด</span>
+                    <span>ยอดอาหาร (ก่อนส่วนลด/ภาษี)</span>
                     <span id="summary-subtotal" style="font-weight: 600; color: var(--text-main);">0.00 ฿</span>
                 </div>
                 <div id="summary-discount-row" class="total-line hidden">
                     <span id="summary-discount-label">ส่วนลด</span>
                     <span id="summary-discount" style="font-weight: 700; color: var(--success);">-0.00 ฿</span>
+                </div>
+                <div id="summary-sc-row" class="total-line hidden">
+                    <span id="summary-sc-label">Service Charge (10%)</span>
+                    <span id="summary-sc" style="font-weight: 700; color: var(--text-main);">+0.00 ฿</span>
+                </div>
+                <div id="summary-vat-row" class="total-line hidden">
+                    <span id="summary-vat-label">VAT (7%)</span>
+                    <span id="summary-vat" style="font-weight: 700; color: var(--text-main);">+0.00 ฿</span>
                 </div>
                 <div class="total-line">
                     <span>ยอดที่จัดสรรแล้ว</span>
@@ -1911,6 +2032,10 @@
             let items = [];
             let discountType = 'baht'; // 'baht' | 'percent'
             let discountValue = 0;
+            let serviceChargeEnabled = false;
+            let serviceChargeRate = 10;
+            let vatEnabled = false;
+            let vatRate = 7;
             let expandedPersonId = null;
             let toastTimer = null;
 
@@ -2846,6 +2971,34 @@
                 renderSummary();
             }
 
+            function syncChargesUI() {
+                const scCard = document.getElementById('sc-card');
+                const scCheck = document.getElementById('sc-check');
+                const scBtn = scCard ? scCard.querySelector('.charge-toggle-btn') : null;
+                if (scCard) scCard.classList.toggle('active', serviceChargeEnabled);
+                if (scCheck) scCheck.textContent = serviceChargeEnabled ? '✓' : '';
+                if (scBtn) scBtn.setAttribute('aria-pressed', serviceChargeEnabled ? 'true' : 'false');
+
+                const vatCard = document.getElementById('vat-card');
+                const vatCheck = document.getElementById('vat-check');
+                const vatBtn = vatCard ? vatCard.querySelector('.charge-toggle-btn') : null;
+                if (vatCard) vatCard.classList.toggle('active', vatEnabled);
+                if (vatCheck) vatCheck.textContent = vatEnabled ? '✓' : '';
+                if (vatBtn) vatBtn.setAttribute('aria-pressed', vatEnabled ? 'true' : 'false');
+            }
+
+            function toggleServiceCharge() {
+                serviceChargeEnabled = !serviceChargeEnabled;
+                syncChargesUI();
+                renderSummary();
+            }
+
+            function toggleVat() {
+                vatEnabled = !vatEnabled;
+                syncChargesUI();
+                renderSummary();
+            }
+
             function calculateBillSummary() {
                 const subtotal = items.reduce(function (sum, it) { return sum + it.price; }, 0);
                 let allocatedSubtotal = 0;
@@ -2858,6 +3011,8 @@
                         color: getPersonColor(index),
                         subtotal: 0,
                         discount: 0,
+                        serviceCharge: 0,
+                        vat: 0,
                         total: 0,
                         breakdown: []
                     };
@@ -2898,21 +3053,39 @@
                     }
                 }
 
-                const grandTotal = Math.max(0, subtotal - discountAmount);
+                const scPct = serviceChargeEnabled ? Math.min(100, Math.max(0, parseFloat(serviceChargeRate) || 0)) : 0;
+                const vatPct = vatEnabled ? Math.min(100, Math.max(0, parseFloat(vatRate) || 0)) : 0;
+
+                const afterDiscount = Math.max(0, subtotal - discountAmount);
+                const serviceChargeAmount = afterDiscount * (scPct / 100);
+                const afterSc = afterDiscount + serviceChargeAmount;
+                const vatAmount = afterSc * (vatPct / 100);
+                const grandTotal = afterSc + vatAmount;
+
                 const allocatedDiscount = subtotal > 0 ? discountAmount * (allocatedSubtotal / subtotal) : 0;
-                const allocatedTotal = Math.max(0, allocatedSubtotal - allocatedDiscount);
+                const allocatedAfterDiscount = Math.max(0, allocatedSubtotal - allocatedDiscount);
+                const allocatedSc = allocatedAfterDiscount * (scPct / 100);
+                const allocatedVat = (allocatedAfterDiscount + allocatedSc) * (vatPct / 100);
+                const allocatedTotal = allocatedAfterDiscount + allocatedSc + allocatedVat;
                 const unallocatedAmount = Math.max(0, grandTotal - allocatedTotal);
 
                 personTotals.forEach(function (person) {
                     if (allocatedSubtotal > 0 && allocatedDiscount > 0) {
                         person.discount = allocatedDiscount * (person.subtotal / allocatedSubtotal);
                     }
-                    person.total = Math.max(0, person.subtotal - person.discount);
+                    const personAfterDiscount = Math.max(0, person.subtotal - person.discount);
+                    person.serviceCharge = personAfterDiscount * (scPct / 100);
+                    person.vat = (personAfterDiscount + person.serviceCharge) * (vatPct / 100);
+                    person.total = personAfterDiscount + person.serviceCharge + person.vat;
                 });
 
                 return {
                     subtotal: subtotal,
                     discountAmount: discountAmount,
+                    scPct: scPct,
+                    serviceChargeAmount: serviceChargeAmount,
+                    vatPct: vatPct,
+                    vatAmount: vatAmount,
                     grandTotal: grandTotal,
                     allocatedTotal: allocatedTotal,
                     unallocatedCount: unallocatedCount,
@@ -2925,6 +3098,8 @@
                 const summary = calculateBillSummary();
                 const subtotal = summary.subtotal;
                 const discountAmount = summary.discountAmount;
+                const serviceChargeAmount = summary.serviceChargeAmount;
+                const vatAmount = summary.vatAmount;
                 const grandTotal = summary.grandTotal;
                 const allocatedTotal = summary.allocatedTotal;
                 const unallocatedCount = summary.unallocatedCount;
@@ -2933,10 +3108,17 @@
 
                 const subtotalRow = document.getElementById('summary-subtotal-row');
                 const discountRow = document.getElementById('summary-discount-row');
+                const scRow = document.getElementById('summary-sc-row');
+                const vatRow = document.getElementById('summary-vat-row');
+                const hasAdjustments = discountAmount > 0 || serviceChargeAmount > 0 || vatAmount > 0;
+
+                if (subtotalRow) {
+                    subtotalRow.classList.toggle('hidden', !hasAdjustments);
+                    if (hasAdjustments) document.getElementById('summary-subtotal').textContent = formatMoney(subtotal) + ' ฿';
+                }
+
                 if (discountAmount > 0) {
-                    if (subtotalRow) subtotalRow.classList.remove('hidden');
                     if (discountRow) discountRow.classList.remove('hidden');
-                    document.getElementById('summary-subtotal').textContent = formatMoney(subtotal) + ' ฿';
                     const discountLabelEl = document.getElementById('summary-discount-label');
                     if (discountLabelEl) {
                         const pctVal = Math.min(100, Math.max(0, parseFloat(discountValue) || 0));
@@ -2944,8 +3126,25 @@
                     }
                     document.getElementById('summary-discount').textContent = '-' + formatMoney(discountAmount) + ' ฿';
                 } else {
-                    if (subtotalRow) subtotalRow.classList.add('hidden');
                     if (discountRow) discountRow.classList.add('hidden');
+                }
+
+                if (serviceChargeAmount > 0) {
+                    if (scRow) scRow.classList.remove('hidden');
+                    const scLabelEl = document.getElementById('summary-sc-label');
+                    if (scLabelEl) scLabelEl.textContent = 'Service Charge (' + summary.scPct + '%)';
+                    document.getElementById('summary-sc').textContent = '+' + formatMoney(serviceChargeAmount) + ' ฿';
+                } else {
+                    if (scRow) scRow.classList.add('hidden');
+                }
+
+                if (vatAmount > 0) {
+                    if (vatRow) vatRow.classList.remove('hidden');
+                    const vatLabelEl = document.getElementById('summary-vat-label');
+                    if (vatLabelEl) vatLabelEl.textContent = 'VAT (' + summary.vatPct + '%)';
+                    document.getElementById('summary-vat').textContent = '+' + formatMoney(vatAmount) + ' ฿';
+                } else {
+                    if (vatRow) vatRow.classList.add('hidden');
                 }
 
                 document.getElementById('header-total').textContent = formatMoney(grandTotal) + ' ฿';
@@ -2991,6 +3190,18 @@
                                     '<strong style="color:var(--success);flex-shrink:0;">-' + formatMoney(person.discount) + ' ฿</strong>' +
                                   '</li>'
                                 : '';
+                            const scItemHtml = person.serviceCharge > 0
+                                ? '<li class="breakdown-row">' +
+                                    '<span style="color:var(--text-muted);">• Service Charge (' + summary.scPct + '%)</span>' +
+                                    '<strong style="color:var(--text-main);flex-shrink:0;">+' + formatMoney(person.serviceCharge) + ' ฿</strong>' +
+                                  '</li>'
+                                : '';
+                            const vatItemHtml = person.vat > 0
+                                ? '<li class="breakdown-row">' +
+                                    '<span style="color:var(--text-muted);">• VAT (' + summary.vatPct + '%)</span>' +
+                                    '<strong style="color:var(--text-main);flex-shrink:0;">+' + formatMoney(person.vat) + ' ฿</strong>' +
+                                  '</li>'
+                                : '';
                             breakdownHtml =
                                 '<div class="breakdown-box"><ul class="breakdown-list">' +
                                 person.breakdown.map(function (b) {
@@ -3002,6 +3213,8 @@
                                     );
                                 }).join('') +
                                 discountItemHtml +
+                                scItemHtml +
+                                vatItemHtml +
                                 '</ul></div>';
                         }
                     }
@@ -3097,14 +3310,18 @@
                 const summary = calculateBillSummary();
                 const subtotal = summary.subtotal;
                 const discountAmount = summary.discountAmount;
+                const serviceChargeAmount = summary.serviceChargeAmount;
+                const vatAmount = summary.vatAmount;
                 const grandTotal = summary.grandTotal;
                 const allocatedTotal = summary.allocatedTotal;
                 const personTotals = summary.personTotals;
 
                 let text = '🧾 สรุปยอดหารค่าอาหาร (' + people.length + ' คน)\n';
-                if (discountAmount > 0) {
-                    text += 'ยอดก่อนส่วนลด: ' + formatMoney(subtotal) + ' บาท\n';
-                    text += 'ส่วนลด: -' + formatMoney(discountAmount) + ' บาท\n';
+                if (discountAmount > 0 || serviceChargeAmount > 0 || vatAmount > 0) {
+                    text += 'ยอดอาหาร: ' + formatMoney(subtotal) + ' บาท\n';
+                    if (discountAmount > 0) text += 'ส่วนลด: -' + formatMoney(discountAmount) + ' บาท\n';
+                    if (serviceChargeAmount > 0) text += 'Service Charge (' + summary.scPct + '%): +' + formatMoney(serviceChargeAmount) + ' บาท\n';
+                    if (vatAmount > 0) text += 'VAT (' + summary.vatPct + '%): +' + formatMoney(vatAmount) + ' บาท\n';
                     text += 'ยอดสุทธิทั้งบิล: ' + formatMoney(grandTotal) + ' บาท\n';
                 } else {
                     text += 'ยอดรวมทั้งบิล: ' + formatMoney(grandTotal) + ' บาท\n';
@@ -3119,6 +3336,12 @@
                         });
                         if (p.discount > 0) {
                             parts.push('ส่วนลด -' + formatMoney(p.discount));
+                        }
+                        if (p.serviceCharge > 0) {
+                            parts.push('SC +' + formatMoney(p.serviceCharge));
+                        }
+                        if (p.vat > 0) {
+                            parts.push('VAT +' + formatMoney(p.vat));
                         }
                         text += '   └ ' + parts.join(', ') + '\n';
                     } else {
@@ -3275,6 +3498,12 @@
                         case 'set-discount-type':
                             setDiscountType(actionEl.getAttribute('data-discount-type'));
                             break;
+                        case 'toggle-sc':
+                            toggleServiceCharge();
+                            break;
+                        case 'toggle-vat':
+                            toggleVat();
+                            break;
                         case 'copy-summary':
                             copySummaryToClipboard();
                             break;
@@ -3294,6 +3523,12 @@
                     } else if (e.target && e.target.id === 'discount-value-input') {
                         discountValue = Math.max(0, parseFloat(e.target.value) || 0);
                         renderSummary();
+                    } else if (e.target && e.target.id === 'sc-rate-input') {
+                        serviceChargeRate = Math.min(100, Math.max(0, parseFloat(e.target.value) || 0));
+                        if (serviceChargeEnabled) renderSummary();
+                    } else if (e.target && e.target.id === 'vat-rate-input') {
+                        vatRate = Math.min(100, Math.max(0, parseFloat(e.target.value) || 0));
+                        if (vatEnabled) renderSummary();
                     } else if (e.target && e.target.id === 'payment-note-input') {
                         safeStorage.setItem(STORAGE_KEY_PAY, e.target.value);
                     }
