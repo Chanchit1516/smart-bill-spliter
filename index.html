@@ -611,11 +611,70 @@
             padding-right: 6px;
         }
 
-        /* People Name Grid */
+        /* People Name Grid & Collapsible Container */
+        .people-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .people-summary-hint {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .people-collapse-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-soft);
+            border: 1px solid #c7d2fe;
+            padding: 5px 10px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            transition: background-color 0.15s;
+        }
+
+        .people-collapse-btn:active {
+            transform: scale(0.97);
+        }
+
+        .people-collapse-btn svg {
+            transition: transform 0.2s ease;
+        }
+
+        .people-collapse-btn.collapsed svg {
+            transform: rotate(-90deg);
+        }
+
         .people-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
+            max-height: 256px;
+            overflow-y: auto;
+            padding: 2px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .people-grid::-webkit-scrollbar,
+        .person-toggles::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .people-grid::-webkit-scrollbar-thumb,
+        .person-toggles::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
         }
 
         .person-input-wrap {
@@ -635,7 +694,7 @@
 
         .person-name-input {
             width: 100%;
-            padding: 10px 32px 10px 27px;
+            padding: 10px 64px 10px 27px;
             font-weight: 600;
             color: var(--text-main);
             background: var(--bg-subtle);
@@ -644,25 +703,42 @@
             outline: none;
         }
 
+        .person-name-input.single-action {
+            padding-right: 36px;
+        }
+
         .person-name-input:focus {
             background: #fff;
             border-color: var(--primary);
         }
 
-        .remove-person-btn {
+        .person-actions {
             position: absolute;
-            right: 4px;
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            color: var(--text-light);
-            font-size: 18px;
+            right: 5px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 2px;
         }
 
-        .remove-person-btn:active {
+        .person-action-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            color: var(--text-light);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .person-action-btn.clear-name:hover,
+        .person-action-btn.clear-name:active {
+            color: var(--warning);
+            background: #fef3c7;
+        }
+
+        .person-action-btn.remove-person:hover,
+        .person-action-btn.remove-person:active {
             color: var(--danger);
             background: #ffe4e6;
         }
@@ -856,6 +932,10 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 9px;
+            max-height: 210px;
+            overflow-y: auto;
+            padding-right: 2px;
+            -webkit-overflow-scrolling: touch;
         }
 
         .toggle-pill {
@@ -1541,12 +1621,20 @@
                         id="people-count-input" 
                         class="stepper-input" 
                         min="1" 
-                        max="30" 
+                        max="50" 
                         value="4"
                     >
                     <span class="stepper-unit">คน</span>
                     <button type="button" class="stepper-btn" data-action="inc-people" aria-label="เพิ่ม 1 คน">+</button>
                 </div>
+            </div>
+
+            <div class="people-toolbar">
+                <span id="people-summary-hint" class="people-summary-hint">รายชื่อ P1 – P4 (สูงสุด 50 คน)</span>
+                <button type="button" id="people-collapse-btn" class="people-collapse-btn" data-action="toggle-people-collapse" aria-expanded="true">
+                    <span id="people-collapse-label">ซ่อนรายชื่อ</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
             </div>
 
             <div id="people-inputs" class="people-grid"></div>
@@ -1805,11 +1893,12 @@
 
             // Application State (Default empty items = 0 items, 0.00 THB)
             let currentOcrMode = 'tesseract';
+            let isPeopleCollapsed = false;
             let people = [
-                { id: 0, name: 'คนที่ 1' },
-                { id: 1, name: 'คนที่ 2' },
-                { id: 2, name: 'คนที่ 3' },
-                { id: 3, name: 'คนที่ 4' }
+                { id: 0, name: 'P1' },
+                { id: 1, name: 'P2' },
+                { id: 2, name: 'P3' },
+                { id: 3, name: 'P4' }
             ];
             let nextPersonId = 4;
             let items = [];
@@ -2499,9 +2588,9 @@
             function setPeopleCount(rawVal) {
                 let targetCount = parseInt(rawVal, 10);
                 if (isNaN(targetCount) || targetCount < 1) targetCount = 1;
-                if (targetCount > 30) {
-                    targetCount = 30;
-                    showToast('รองรับสูงสุด 30 คนครับ', 'warn');
+                if (targetCount > 50) {
+                    targetCount = 50;
+                    showToast('รองรับสูงสุด 50 คนครับ', 'warn');
                 }
 
                 const countInput = document.getElementById('people-count-input');
@@ -2511,7 +2600,7 @@
                     while (people.length < targetCount) {
                         people.push({
                             id: nextPersonId++,
-                            name: 'คนที่ ' + (people.length + 1)
+                            name: 'P' + (people.length + 1)
                         });
                     }
                 } else if (targetCount < people.length) {
@@ -2547,11 +2636,53 @@
                 renderAll();
             }
 
+            function clearPersonName(personId) {
+                const idx = people.findIndex(function (p) { return p.id === personId; });
+                if (idx === -1) return;
+                const inputEl = document.querySelector('input[data-person-name-id="' + personId + '"]');
+                if (inputEl) {
+                    inputEl.value = '';
+                    inputEl.focus();
+                }
+                people[idx].name = 'P' + (idx + 1);
+                updatePeopleSummaryHint();
+                renderAll();
+            }
+
+            function togglePeopleCollapse() {
+                isPeopleCollapsed = !isPeopleCollapsed;
+                const container = document.getElementById('people-inputs');
+                const btn = document.getElementById('people-collapse-btn');
+                const label = document.getElementById('people-collapse-label');
+                if (container) container.classList.toggle('hidden', isPeopleCollapsed);
+                if (btn) {
+                    btn.classList.toggle('collapsed', isPeopleCollapsed);
+                    btn.setAttribute('aria-expanded', isPeopleCollapsed ? 'false' : 'true');
+                }
+                if (label) {
+                    label.textContent = isPeopleCollapsed ? ('แสดงรายชื่อ (' + people.length + ')') : 'ซ่อนรายชื่อ';
+                }
+            }
+
+            function updatePeopleSummaryHint() {
+                const hintEl = document.getElementById('people-summary-hint');
+                const labelEl = document.getElementById('people-collapse-label');
+                if (hintEl) {
+                    const first = people.length > 0 ? people[0].name : 'P1';
+                    const last = people.length > 1 ? (' – ' + people[people.length - 1].name) : '';
+                    hintEl.textContent = people.length + ' คน (' + first + last + ') • สูงสุด 50';
+                }
+                if (labelEl && isPeopleCollapsed) {
+                    labelEl.textContent = 'แสดงรายชื่อ (' + people.length + ')';
+                }
+            }
+
             function updatePersonName(personId, value) {
                 const idx = people.findIndex(function (p) { return p.id === personId; });
                 if (idx === -1) return;
                 const trimmed = value.trim();
-                people[idx].name = trimmed || ('คนที่ ' + (idx + 1));
+                people[idx].name = trimmed || ('P' + (idx + 1));
+                updatePeopleSummaryHint();
                 renderAll();
             }
 
@@ -2560,15 +2691,25 @@
                 const container = document.getElementById('people-inputs');
                 if (!container) return;
 
+                updatePeopleSummaryHint();
+                container.classList.toggle('hidden', isPeopleCollapsed);
+
+                const canRemove = people.length > 1;
+                const clearSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>';
+                const removeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" y1="11" x2="16" y2="11"/></svg>';
+
                 container.innerHTML = people.map(function (person, index) {
                     const color = getPersonColor(index);
                     return (
                         '<div class="person-input-wrap">' +
                             '<span class="color-dot" style="background-color:' + color + ';"></span>' +
-                            '<input type="text" class="person-name-input" data-person-name-id="' + person.id + '" value="' + escapeHtml(person.name) + '" placeholder="คนที่ ' + (index + 1) + '">' +
-                            (people.length > 1
-                                ? '<button type="button" class="remove-person-btn" data-action="remove-person" data-person-id="' + person.id + '" aria-label="ลบ">×</button>'
-                                : '') +
+                            '<input type="text" class="person-name-input' + (canRemove ? '' : ' single-action') + '" data-person-name-id="' + person.id + '" value="' + escapeHtml(person.name) + '" placeholder="P' + (index + 1) + '">' +
+                            '<div class="person-actions">' +
+                                '<button type="button" class="person-action-btn clear-name" data-action="clear-person-name" data-person-id="' + person.id + '" title="ลบชื่อ" aria-label="ลบชื่อ">' + clearSvg + '</button>' +
+                                (canRemove
+                                    ? '<button type="button" class="person-action-btn remove-person" data-action="remove-person" data-person-id="' + person.id + '" title="ลบคนนี้ออก" aria-label="ลบจำนวนคน">' + removeSvg + '</button>'
+                                    : '') +
+                            '</div>' +
                         '</div>'
                     );
                 }).join('');
@@ -3035,6 +3176,12 @@
                             break;
                         case 'remove-person':
                             removePerson(personId);
+                            break;
+                        case 'clear-person-name':
+                            clearPersonName(personId);
+                            break;
+                        case 'toggle-people-collapse':
+                            togglePeopleCollapse();
                             break;
                         case 'select-all-every':
                             items.forEach(function (it) {
