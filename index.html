@@ -2257,7 +2257,7 @@
                 updateTesseractProgress(25);
                 const langSelectEl = document.getElementById('tesseract-lang-select');
                 const ocrLang = (langSelectEl && langSelectEl.value) ? langSelectEl.value : 'tha';
-                const hasBestCache = safeGetStorage('smart_bill_tess_best_v2') === '1';
+                const hasBestCache = safeStorage.getItem('smart_bill_tess_best_v2') === '1';
 
                 const worker = await TesseractLib.createWorker(ocrLang, 1, {
                     workerPath: blobWorkerUrl,
@@ -2275,7 +2275,7 @@
                 });
 
                 if (!hasBestCache) {
-                    safeSetStorage('smart_bill_tess_best_v2', '1');
+                    safeStorage.setItem('smart_bill_tess_best_v2', '1');
                 }
 
                 try {
