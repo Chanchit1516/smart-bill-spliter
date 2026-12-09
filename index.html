@@ -2345,10 +2345,6 @@
                                 qty = parseInt(trailQtyMatch[2] || trailQtyMatch[3], 10) || 1;
                             }
                         }
-
-                        if (qty > 1) {
-                            price = Math.round(price * qty * 100) / 100;
-                        }
                     }
 
                     if (isNaN(price) || price <= 0 || price > 100000) continue;
