@@ -2304,9 +2304,11 @@
             <div style="font-size: 14px; font-weight: 800; color: var(--text-main);" id="qr-person-name">P1</div>
             <div style="font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 2px;" id="qr-amount-text">0.00 ฿</div>
             <div class="qr-canvas-wrap">
-                <canvas id="qr-canvas" width="220" height="220"></canvas>
+                <canvas id="qr-canvas" width="220" height="220" class="hidden"></canvas>
+                <img id="qr-img-preview" src="" alt="PromptPay QR Code" style="width: 210px; height: 210px; display: block;">
             </div>
-            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;" id="qr-target-text">พร้อมเพย์: -</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;" id="qr-target-text">พร้อมเพย์: -</div>
+            <div style="font-size: 11px; color: var(--text-light); margin-bottom: 12px;">แตะค้างที่ QR เพื่อบันทึกลงรูปภาพ หรือกดปุ่มด้านล่าง</div>
             <div class="modal-actions" style="justify-content: center; margin-top: 8px;">
                 <button type="button" class="btn-secondary-sm" data-action="close-qr-modal">ปิด</button>
                 <button type="button" class="btn-primary" data-action="download-qr-png">💾 บันทึกรูป QR</button>
@@ -4230,7 +4232,10 @@
                 document.getElementById('qr-person-name').textContent = person.name;
                 document.getElementById('qr-amount-text').textContent = formatMoney(person.total) + ' ฿';
                 document.getElementById('qr-target-text').textContent = 'พร้อมเพย์: ' + target.display;
-                drawQrToCanvas(document.getElementById('qr-canvas'), payload);
+                const qrCanvas = document.getElementById('qr-canvas');
+                drawQrToCanvas(qrCanvas, payload);
+                const qrImg = document.getElementById('qr-img-preview');
+                if (qrImg && qrCanvas) qrImg.src = qrCanvas.toDataURL('image/png');
                 document.getElementById('qr-modal').classList.add('open');
             }
 
@@ -4238,13 +4243,31 @@
                 document.getElementById('qr-modal').classList.remove('open');
             }
 
+            async function saveOrSharePng(dataUrl, filename) {
+                try {
+                    if (navigator.share && navigator.canShare) {
+                        const resp = await fetch(dataUrl);
+                        const blob = await resp.blob();
+                        const file = new File([blob], filename, { type: 'image/png' });
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file], title: filename });
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = filename;
+                a.click();
+                showToast('บันทึกไฟล์แล้ว (บน iPhone อยู่ในแอป "ไฟล์" > Downloads)', 'ok');
+            }
+
             function downloadQrPng() {
                 const canvas = document.getElementById('qr-canvas');
                 if (!canvas) return;
-                const a = document.createElement('a');
-                a.href = canvas.toDataURL('image/png');
-                a.download = 'promptpay-' + activeQrPersonName + '.png';
-                a.click();
+                saveOrSharePng(canvas.toDataURL('image/png'), 'promptpay-' + activeQrPersonName + '.png');
             }
 
             // --- Summary Image Card Exporter ---
@@ -4363,10 +4386,7 @@
 
             function downloadSummaryPng() {
                 if (!summaryImageDataUrl) return;
-                const a = document.createElement('a');
-                a.href = summaryImageDataUrl;
-                a.download = 'smart-bill-summary.png';
-                a.click();
+                saveOrSharePng(summaryImageDataUrl, 'smart-bill-summary.png');
             }
 
             // --- Top-Level Event Delegation ---
