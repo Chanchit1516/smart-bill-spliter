@@ -1654,14 +1654,20 @@
         </div>
 
         <!-- Section 3: Food Items List -->
-        <div class="section-bar">
+        <div class="section-bar" style="flex-wrap: wrap; gap: 8px;">
             <h2 class="section-title">
                 รายการอาหารในบิล
                 <span id="item-count-badge" class="count-pill">0</span>
             </h2>
-            <button type="button" class="btn-dark" data-action="open-add-modal">
-                + เพิ่มรายการเอง
-            </button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" id="items-collapse-btn" class="people-collapse-btn" data-action="toggle-items-collapse" aria-expanded="true">
+                    <span id="items-collapse-label">ซ่อนรายการ</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <button type="button" class="btn-dark" data-action="open-add-modal">
+                    + เพิ่มรายการเอง
+                </button>
+            </div>
         </div>
 
         <div id="items-container" class="items-list"></div>
@@ -1894,6 +1900,7 @@
             // Application State (Default empty items = 0 items, 0.00 THB)
             let currentOcrMode = 'tesseract';
             let isPeopleCollapsed = false;
+            let isItemsCollapsed = false;
             let people = [
                 { id: 0, name: 'P1' },
                 { id: 1, name: 'P2' },
@@ -2715,11 +2722,31 @@
                 }).join('');
             }
 
+            function toggleItemsCollapse() {
+                isItemsCollapsed = !isItemsCollapsed;
+                const container = document.getElementById('items-container');
+                const btn = document.getElementById('items-collapse-btn');
+                const label = document.getElementById('items-collapse-label');
+                if (container) container.classList.toggle('hidden', isItemsCollapsed);
+                if (btn) {
+                    btn.classList.toggle('collapsed', isItemsCollapsed);
+                    btn.setAttribute('aria-expanded', isItemsCollapsed ? 'false' : 'true');
+                }
+                if (label) {
+                    label.textContent = isItemsCollapsed ? ('แสดงรายการ (' + items.length + ')') : 'ซ่อนรายการ';
+                }
+            }
+
             function renderItems() {
                 const container = document.getElementById('items-container');
                 const badge = document.getElementById('item-count-badge');
+                const collapseLabel = document.getElementById('items-collapse-label');
                 if (badge) badge.textContent = items.length;
+                if (collapseLabel) {
+                    collapseLabel.textContent = isItemsCollapsed ? ('แสดงรายการ (' + items.length + ')') : 'ซ่อนรายการ';
+                }
                 if (!container) return;
+                container.classList.toggle('hidden', isItemsCollapsed);
 
                 if (items.length === 0) {
                     container.innerHTML =
@@ -3182,6 +3209,9 @@
                             break;
                         case 'toggle-people-collapse':
                             togglePeopleCollapse();
+                            break;
+                        case 'toggle-items-collapse':
+                            toggleItemsCollapse();
                             break;
                         case 'select-all-every':
                             items.forEach(function (it) {
