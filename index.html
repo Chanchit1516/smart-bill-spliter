@@ -4878,13 +4878,17 @@
                         });
                     });
                     const fmt = buildFormatBits(m);
-                    for (let i = 0; i <= 5; i++) cand[8][i] = (fmt >>> i) & 1;
-                    cand[8][7] = (fmt >>> 6) & 1;
+                    // Vertical (top-left col 8, bit 0 at (0,8) .. bit 5 at (5,8), bit 6 at (7,8), bit 7 at (8,8), bit 8 at (8,7), bits 9..14 at (8,5)..(8,0))
+                    // Horizontal (top-left row 8: bit 14 at (8,0) .. bit 9 at (8,5), bit 8 at (8,7), bit 7 at (8,8))
+                    for (let i = 0; i <= 5; i++) cand[8][i] = (fmt >>> (14 - i)) & 1;
+                    cand[8][7] = (fmt >>> 8) & 1;
                     cand[8][8] = (fmt >>> 7) & 1;
-                    cand[7][8] = (fmt >>> 8) & 1;
-                    for (let i = 9; i < 15; i++) cand[14 - i][8] = (fmt >>> i) & 1;
-                    for (let i = 0; i < 8; i++) cand[size - 1 - i][8] = (fmt >>> i) & 1;
-                    for (let i = 8; i < 15; i++) cand[8][size - 15 + i] = (fmt >>> i) & 1;
+                    cand[7][8] = (fmt >>> 6) & 1;
+                    for (let i = 9; i < 15; i++) cand[14 - i][8] = (fmt >>> (14 - i)) & 1;
+                    // Bottom-left col 8: (size-1,8)=bit 14 .. (size-7,8)=bit 8
+                    for (let i = 0; i < 7; i++) cand[size - 1 - i][8] = (fmt >>> (14 - i)) & 1;
+                    // Top-right row 8: (8,size-8)=bit 7 .. (8,size-1)=bit 0
+                    for (let i = 7; i < 15; i++) cand[8][size - 15 + i] = (fmt >>> (14 - i)) & 1;
 
                     // Simple penalty score (runs + 2x2 blocks)
                     let score = 0;
