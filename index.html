@@ -248,6 +248,39 @@
         }
 
         /* Config Panels */
+        .ai-provider-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background: rgba(148, 163, 184, 0.16);
+            padding: 3px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .ai-prov-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted, #64748b);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .ai-prov-btn:hover {
+            color: var(--text-main, #0f172a);
+        }
+
+        .ai-prov-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
         .api-box {
             background: var(--bg-subtle);
             border: 1px solid var(--border-color);
@@ -1918,6 +1951,15 @@
             border-color: var(--primary);
         }
 
+        html[data-theme="dark"] .ai-provider-tabs {
+            background: #1e293b;
+        }
+
+        html[data-theme="dark"] .ai-prov-btn.active {
+            background: #0f172a;
+            color: var(--primary);
+        }
+
         html[data-theme="dark"] .step-chip.done {
             color: #6ee7b7;
             background: rgba(16, 185, 129, 0.2);
@@ -2028,8 +2070,8 @@
             <!-- 3 Mode Tabs -->
             <div class="mode-tabs" role="tablist">
                 <button type="button" id="tab-gemini" class="mode-tab" data-action="switch-mode" data-mode="gemini">
-                    <span>✨ Gemini AI</span>
-                    <span class="mode-tab-sub">แม่นยำที่สุด</span>
+                    <span>✨ AI สแกนบิล</span>
+                    <span class="mode-tab-sub">Gemini / GPT / Claude</span>
                 </button>
                 <button type="button" id="tab-tesseract" class="mode-tab active" data-action="switch-mode" data-mode="tesseract">
                     <span>🆓 สแกนฟรี OCR</span>
@@ -2041,14 +2083,19 @@
                 </button>
             </div>
 
-            <!-- Tab 1 Panel: Gemini AI Vision Config -->
+            <!-- Tab 1 Panel: Multi-Provider AI Vision Config -->
             <div id="gemini-config-panel" class="api-box hidden">
+                <div class="ai-provider-tabs" role="tablist" aria-label="เลือกค่าย AI">
+                    <button type="button" id="ai-prov-gemini" class="ai-prov-btn active" data-action="switch-ai-provider" data-provider="gemini">Gemini</button>
+                    <button type="button" id="ai-prov-openai" class="ai-prov-btn" data-action="switch-ai-provider" data-provider="openai">OpenAI</button>
+                    <button type="button" id="ai-prov-claude" class="ai-prov-btn" data-action="switch-ai-provider" data-provider="claude">Claude</button>
+                </div>
                 <div class="api-box-top">
                     <span class="api-box-label">
                         <span class="status-dot"></span>
-                        Gemini API Key
+                        <span id="ai-provider-label">Gemini API Key</span>
                     </span>
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="api-link">
+                    <a id="ai-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="api-link">
                         ขอ Key ฟรี ↗
                     </a>
                 </div>
@@ -2059,7 +2106,7 @@
                             id="gemini-api-key-input" 
                             class="api-input" 
                             value=""
-                            placeholder="วาง API Key ที่นี่"
+                            placeholder="วาง Gemini Key (AIza... หรือ AQ....)"
                             autocomplete="off"
                         >
                         <button type="button" id="toggle-key-vis-btn" class="btn-eye" data-action="toggle-key-vis" aria-label="แสดงหรือซ่อน Key">👁️</button>
@@ -2543,10 +2590,40 @@
             };
 
             const STORAGE_KEY_API = 'smart_bill_splitter_gemini_key';
+            const STORAGE_KEY_PROVIDER = 'smart_bill_splitter_ai_provider';
             const STORAGE_KEY_PAY = 'smart_bill_splitter_payment_note';
             const STORAGE_KEY_PROMPTPAY = 'smart_bill_splitter_promptpay_id';
             const STORAGE_KEY_THEME = 'smart_bill_splitter_theme';
             const DEFAULT_API_KEY = '';
+            const AI_PROVIDERS = {
+                gemini: {
+                    id: 'gemini',
+                    name: 'Gemini',
+                    label: 'Gemini API Key',
+                    linkText: 'ขอ Key ฟรี ↗',
+                    linkUrl: 'https://aistudio.google.com/apikey',
+                    placeholder: 'วาง Gemini Key (AIza... หรือ AQ....)',
+                    storageKey: STORAGE_KEY_API
+                },
+                openai: {
+                    id: 'openai',
+                    name: 'OpenAI (GPT)',
+                    label: 'OpenAI API Key',
+                    linkText: 'สร้าง Key ↗',
+                    linkUrl: 'https://platform.openai.com/api-keys',
+                    placeholder: 'วาง OpenAI Key (sk-...)',
+                    storageKey: 'smart_bill_splitter_openai_key'
+                },
+                claude: {
+                    id: 'claude',
+                    name: 'Claude',
+                    label: 'Claude API Key',
+                    linkText: 'สร้าง Key ↗',
+                    linkUrl: 'https://console.anthropic.com/settings/keys',
+                    placeholder: 'วาง Claude Key (sk-ant-...)',
+                    storageKey: 'smart_bill_splitter_claude_key'
+                }
+            };
             const PERSON_COLORS = [
                 '#2563eb', '#059669', '#d97706', '#e11d48', '#7c3aed',
                 '#0891b2', '#ea580c', '#0d9488', '#db2777', '#4f46e5'
@@ -2558,6 +2635,7 @@
 
             // Application State (Default empty items = 0 items, 0.00 THB)
             let currentOcrMode = 'tesseract';
+            let currentAiProvider = 'gemini';
             let isPeopleCollapsed = false;
             let isItemsCollapsed = false;
             let people = [
@@ -2629,12 +2707,59 @@
             }
 
             // --- API Key & Mode Helpers ---
+            function detectProviderFromKey(rawKey) {
+                const key = (rawKey || '').trim();
+                if (!key) return null;
+                if (key.startsWith('sk-ant-')) return 'claude';
+                if (key.startsWith('sk-')) return 'openai';
+                if (key.startsWith('AIza') || key.startsWith('AQ.')) return 'gemini';
+                return null;
+            }
+
             function getActiveApiKey() {
                 const input = document.getElementById('gemini-api-key-input');
                 const inputVal = input ? input.value.trim() : '';
                 if (inputVal) return inputVal;
-                const saved = safeStorage.getItem(STORAGE_KEY_API);
-                return (saved && saved.trim()) ? saved.trim() : DEFAULT_API_KEY;
+                const cfg = AI_PROVIDERS[currentAiProvider] || AI_PROVIDERS.gemini;
+                const saved = safeStorage.getItem(cfg.storageKey);
+                if (saved && saved.trim()) return saved.trim();
+                return cfg.id === 'gemini' ? DEFAULT_API_KEY : '';
+            }
+
+            function switchAiProvider(providerId, preserveInputVal) {
+                const target = AI_PROVIDERS[providerId] ? providerId : 'gemini';
+                currentAiProvider = target;
+                safeStorage.setItem(STORAGE_KEY_PROVIDER, target);
+                const cfg = AI_PROVIDERS[target];
+
+                ['gemini', 'openai', 'claude'].forEach((pid) => {
+                    const btn = document.getElementById('ai-prov-' + pid);
+                    if (btn) btn.classList.toggle('active', pid === target);
+                });
+
+                const labelEl = document.getElementById('ai-provider-label');
+                if (labelEl) labelEl.textContent = cfg.label;
+
+                const linkEl = document.getElementById('ai-key-link');
+                if (linkEl) {
+                    linkEl.textContent = cfg.linkText;
+                    linkEl.href = cfg.linkUrl;
+                }
+
+                const keyInput = document.getElementById('gemini-api-key-input');
+                if (keyInput) {
+                    keyInput.placeholder = cfg.placeholder;
+                    if (!preserveInputVal) {
+                        const saved = safeStorage.getItem(cfg.storageKey);
+                        const fallback = target === 'gemini' ? DEFAULT_API_KEY : '';
+                        keyInput.value = (saved && saved.trim()) ? saved.trim() : fallback;
+                    }
+                }
+
+                if (currentOcrMode === 'gemini') {
+                    const desc = document.getElementById('upload-mode-desc');
+                    if (desc) desc.textContent = 'โหมด ' + cfg.name + ': ย่อรูปอัตโนมัติและสกัดรายการอาหารตามภาษาต้นฉบับ';
+                }
             }
 
             function applyTheme(theme) {
@@ -2652,11 +2777,9 @@
             }
 
             function initSavedSettings() {
-                const savedKey = safeStorage.getItem(STORAGE_KEY_API);
-                const keyToUse = (savedKey && savedKey.trim()) ? savedKey.trim() : DEFAULT_API_KEY;
-                safeStorage.setItem(STORAGE_KEY_API, keyToUse);
-                const keyInput = document.getElementById('gemini-api-key-input');
-                if (keyInput) keyInput.value = keyToUse;
+                const savedProvider = safeStorage.getItem(STORAGE_KEY_PROVIDER);
+                const initialProvider = AI_PROVIDERS[savedProvider] ? savedProvider : 'gemini';
+                switchAiProvider(initialProvider, false);
 
                 const savedPay = safeStorage.getItem(STORAGE_KEY_PAY);
                 const payInput = document.getElementById('payment-note-input');
@@ -2694,7 +2817,8 @@
                     panelTess.classList.add('hidden');
                     imgUploadWrapper.classList.remove('hidden');
                     panelLive.classList.add('hidden');
-                    desc.textContent = 'โหมด Gemini AI: ย่อรูปอัตโนมัติและสกัดรายการอาหารพร้อม VAT/Service Charge';
+                    const cfg = AI_PROVIDERS[currentAiProvider] || AI_PROVIDERS.gemini;
+                    desc.textContent = 'โหมด ' + cfg.name + ': ย่อรูปอัตโนมัติและสกัดรายการอาหารตามภาษาต้นฉบับ';
                 } else if (mode === 'tesseract') {
                     panelGemini.classList.add('hidden');
                     panelTess.classList.remove('hidden');
@@ -2726,13 +2850,18 @@
                 const input = document.getElementById('gemini-api-key-input');
                 if (!input) return;
                 const val = input.value.trim();
+                const detected = val ? detectProviderFromKey(val) : null;
+                if (detected && detected !== currentAiProvider) {
+                    switchAiProvider(detected, true);
+                }
+                const cfg = AI_PROVIDERS[currentAiProvider] || AI_PROVIDERS.gemini;
                 if (val) {
-                    safeStorage.setItem(STORAGE_KEY_API, val);
-                    showToast('บันทึก Gemini API Key เรียบร้อยแล้ว!', 'ok');
+                    safeStorage.setItem(cfg.storageKey, val);
+                    showToast('บันทึก ' + cfg.label + ' เรียบร้อยแล้ว!', 'ok');
                 } else {
-                    safeStorage.setItem(STORAGE_KEY_API, '');
+                    safeStorage.setItem(cfg.storageKey, '');
                     input.value = '';
-                    showToast('ล้าง Gemini API Key แล้ว', 'ok');
+                    showToast('ล้าง ' + cfg.label + ' แล้ว', 'ok');
                 }
             }
 
@@ -2820,9 +2949,9 @@
                 });
             }
 
-            // --- Tab 1: Gemini AI Vision (Auto-detects 'AQ.' Vertex Express vs AI Studio Key) ---
-            async function callGeminiVision(base64Data, mimeType, apiKey) {
-                const promptText =
+            // --- Tab 1: Shared AI Vision Prompt, JSON Parser & Multi-Provider Callers ---
+            function getReceiptVisionPrompt() {
+                return (
                     'อ่านรูปภาพใบเสร็จค่าอาหารนี้ แล้วสกัดรายการอาหาร เครื่องดื่ม รวมถึง VAT และ Service Charge ที่เรียกเก็บจริงออกมาเป็น JSON Object\n' +
                     'รูปแบบที่ต้องการ: {"items": [{"name": "ชื่อเมนูตามจริงบนใบเสร็จ", "qty": 1, "price": 60.00}], "extraPercent": 0}\n' +
                     'กฎการสกัดข้อมูล:\n' +
@@ -2830,13 +2959,66 @@
                     '2. ใน array "items" ให้ใส่รายการอาหาร เครื่องดื่ม และหากมี Service Charge หรือ VAT แยกบรรทัดในใบเสร็จ ให้ใส่เป็นรายการใน items ด้วยเลย (ใช้ชื่อตามบนใบเสร็จ)\n' +
                     '3. ห้ามดึงบรรทัดยอดรวมย่อย (Subtotal), ยอดรวมสุทธิ (Grand Total / Net Total / ยอดสุทธิ), เงินสด (Cash), เงินทอน (Change)\n' +
                     '4. "price" ต้องเป็นราคารวมสุทธิของบรรทัดนั้น (qty × ราคาต่อหน่วย) ห้ามใส่ราคาต่อหน่วยเด็ดขาด: หากใบเสร็จแสดงจำนวนมากกว่า 1 เช่น "x2", "*2", "2x", "2 ชิ้น" แล้วมีเพียงราคาต่อหน่วย (เช่น "น้ำเปล่า x2 10.00" หรือ "2 * 10.00") ให้คำนวณคูณจำนวนให้เรียบร้อยเป็น 20.00 (price = 20) และตรวจสอบให้ผลรวมของ items[].price สอดคล้องกับยอดรวมในใบเสร็จ\n' +
-                    '5. ตอบกลับเป็น JSON เท่านั้น';
+                    '5. ตอบกลับเป็น JSON เท่านั้น'
+                );
+            }
 
+            function parseAiVisionJson(rawText) {
+                const cleanText = String(rawText || '')
+                    .replace(/^```(?:json)?\s*/i, '')
+                    .replace(/```\s*$/i, '')
+                    .trim();
+
+                let parsed;
+                try {
+                    parsed = JSON.parse(cleanText);
+                } catch (e) {
+                    const objStart = cleanText.indexOf('{');
+                    const arrStart = cleanText.indexOf('[');
+                    let startIdx = -1;
+                    let endIdx = -1;
+                    if (objStart !== -1 && (arrStart === -1 || objStart < arrStart)) {
+                        startIdx = objStart;
+                        endIdx = cleanText.lastIndexOf('}');
+                    } else if (arrStart !== -1) {
+                        startIdx = arrStart;
+                        endIdx = cleanText.lastIndexOf(']');
+                    }
+                    if (startIdx === -1 || endIdx <= startIdx) {
+                        throw new Error('AI ตอบกลับไม่ใช่รูปแบบ JSON ที่ถูกต้อง');
+                    }
+                    parsed = JSON.parse(cleanText.slice(startIdx, endIdx + 1));
+                }
+
+                const extractedList = Array.isArray(parsed)
+                    ? parsed.slice()
+                    : (Array.isArray(parsed && parsed.items) ? parsed.items.slice() : []);
+                const extraPct = (!Array.isArray(parsed) && parsed && parsed.extraPercent)
+                    ? parseFloat(parsed.extraPercent)
+                    : 0;
+
+                if (extraPct > 0 && extractedList.length > 0) {
+                    const subSum = extractedList.reduce(function (acc, it) { return acc + (parseFloat(it.price) || 0); }, 0);
+                    const extraAmt = Math.round((subSum * (extraPct / 100)) * 100) / 100;
+                    if (extraAmt > 0) {
+                        extractedList.push({
+                            name: 'VAT / Service Charge (' + extraPct + '%)',
+                            qty: 1,
+                            price: extraAmt
+                        });
+                    }
+                }
+
+                return extractedList;
+            }
+
+            // --- Provider 1: Gemini AI Vision (Auto-detects 'AQ.' Vertex Express vs AI Studio Key) ---
+            async function callGeminiVision(base64Data, mimeType, apiKey) {
                 const payload = {
                     contents: [{
                         role: 'user',
                         parts: [
-                            { text: promptText },
+                            { text: getReceiptVisionPrompt() },
                             { inlineData: { mimeType: mimeType, data: base64Data } }
                         ]
                     }],
@@ -2901,25 +3083,7 @@
                             continue;
                         }
 
-                        const cleanText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-                        const parsed = JSON.parse(cleanText);
-
-                        let extractedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
-                        const extraPct = (!Array.isArray(parsed) && parsed.extraPercent) ? parseFloat(parsed.extraPercent) : 0;
-
-                        if (extraPct > 0 && extractedList.length > 0) {
-                            const subSum = extractedList.reduce(function (acc, it) { return acc + (parseFloat(it.price) || 0); }, 0);
-                            const extraAmt = Math.round((subSum * (extraPct / 100)) * 100) / 100;
-                            if (extraAmt > 0) {
-                                extractedList.push({
-                                    name: 'VAT / Service Charge (' + extraPct + '%)',
-                                    qty: 1,
-                                    price: extraAmt
-                                });
-                            }
-                        }
-
-                        return extractedList;
+                        return parseAiVisionJson(rawText);
                     } catch (networkErr) {
                         const msg = (networkErr && networkErr.message) ? networkErr.message : String(networkErr);
                         errorReports.push('[' + ep.label + '] Network/Fetch Error: ' + msg);
@@ -2928,6 +3092,175 @@
 
                 // Throw authentic Google API error details (never overwritten by Tesseract errors)
                 throw new Error(errorReports.join(' | '));
+            }
+
+            // --- Provider 2: OpenAI Vision (GPT) ---
+            async function callOpenAiVision(base64Data, mimeType, apiKey) {
+                const models = ['gpt-5-mini', 'gpt-4.1-mini', 'gpt-4o-mini'];
+                const promptText = getReceiptVisionPrompt();
+                const errorReports = [];
+
+                for (let i = 0; i < models.length; i++) {
+                    const modelId = models[i];
+                    const body = {
+                        model: modelId,
+                        response_format: { type: 'json_object' },
+                        messages: [{
+                            role: 'user',
+                            content: [
+                                { type: 'text', text: promptText },
+                                { type: 'image_url', image_url: { url: 'data:' + mimeType + ';base64,' + base64Data, detail: 'high' } }
+                            ]
+                        }]
+                    };
+                    if (modelId.indexOf('gpt-4') === 0) {
+                        body.temperature = 0;
+                    }
+
+                    try {
+                        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + apiKey
+                            },
+                            body: JSON.stringify(body)
+                        });
+
+                        if (!response.ok) {
+                            let detail = '';
+                            try {
+                                const errJson = await response.json();
+                                detail = (errJson && errJson.error && errJson.error.message)
+                                    ? errJson.error.message
+                                    : JSON.stringify(errJson);
+                            } catch (parseErr) {
+                                detail = await response.text().catch(function () { return ''; });
+                            }
+                            const errMsg = '[OpenAI ' + modelId + '] HTTP ' + response.status + (detail ? ': ' + detail : '');
+                            if (response.status === 401 || response.status === 429) {
+                                throw new Error(errMsg);
+                            }
+                            errorReports.push(errMsg);
+                            continue;
+                        }
+
+                        const data = await response.json();
+                        const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+                        let rawText = '';
+                        if (typeof content === 'string') {
+                            rawText = content;
+                        } else if (Array.isArray(content)) {
+                            rawText = content.map(function (c) { return (c && c.text) ? c.text : ''; }).join('\n');
+                        }
+                        if (!rawText) {
+                            errorReports.push('[OpenAI ' + modelId + '] ไม่พบข้อมูลตอบกลับจาก AI');
+                            continue;
+                        }
+
+                        return parseAiVisionJson(rawText);
+                    } catch (err) {
+                        const msg = (err && err.message) ? err.message : String(err);
+                        if (msg.indexOf('HTTP 401') !== -1 || msg.indexOf('HTTP 429') !== -1) {
+                            throw err;
+                        }
+                        errorReports.push('[OpenAI ' + modelId + '] ' + msg);
+                    }
+                }
+
+                throw new Error(errorReports.join(' | '));
+            }
+
+            // --- Provider 3: Anthropic Claude Vision ---
+            async function callClaudeVision(base64Data, mimeType, apiKey) {
+                const models = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-haiku-4-5'];
+                const promptText = getReceiptVisionPrompt();
+                const errorReports = [];
+
+                for (let i = 0; i < models.length; i++) {
+                    const modelId = models[i];
+                    const body = {
+                        model: modelId,
+                        max_tokens: 2048,
+                        messages: [{
+                            role: 'user',
+                            content: [
+                                {
+                                    type: 'image',
+                                    source: {
+                                        type: 'base64',
+                                        media_type: mimeType,
+                                        data: base64Data
+                                    }
+                                },
+                                { type: 'text', text: promptText }
+                            ]
+                        }]
+                    };
+
+                    try {
+                        const response = await fetch('https://api.anthropic.com/v1/messages', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'x-api-key': apiKey,
+                                'anthropic-version': '2023-06-01',
+                                'anthropic-dangerous-direct-browser-access': 'true'
+                            },
+                            body: JSON.stringify(body)
+                        });
+
+                        if (!response.ok) {
+                            let detail = '';
+                            try {
+                                const errJson = await response.json();
+                                detail = (errJson && errJson.error && errJson.error.message)
+                                    ? errJson.error.message
+                                    : JSON.stringify(errJson);
+                            } catch (parseErr) {
+                                detail = await response.text().catch(function () { return ''; });
+                            }
+                            const errMsg = '[Claude ' + modelId + '] HTTP ' + response.status + (detail ? ': ' + detail : '');
+                            if (response.status === 401 || response.status === 403 || response.status === 429) {
+                                throw new Error(errMsg);
+                            }
+                            errorReports.push(errMsg);
+                            continue;
+                        }
+
+                        const data = await response.json();
+                        const blocks = (data && Array.isArray(data.content)) ? data.content : [];
+                        const rawText = blocks
+                            .filter(function (b) { return b && b.type === 'text' && b.text; })
+                            .map(function (b) { return b.text; })
+                            .join('\n');
+
+                        if (!rawText) {
+                            errorReports.push('[Claude ' + modelId + '] ไม่พบข้อมูลตอบกลับจาก AI');
+                            continue;
+                        }
+
+                        return parseAiVisionJson(rawText);
+                    } catch (err) {
+                        const msg = (err && err.message) ? err.message : String(err);
+                        if (msg.indexOf('HTTP 401') !== -1 || msg.indexOf('HTTP 403') !== -1 || msg.indexOf('HTTP 429') !== -1) {
+                            throw err;
+                        }
+                        errorReports.push('[Claude ' + modelId + '] ' + msg);
+                    }
+                }
+
+                throw new Error(errorReports.join(' | '));
+            }
+
+            async function callSelectedAiVision(base64Data, mimeType, apiKey, providerId) {
+                if (providerId === 'openai') {
+                    return callOpenAiVision(base64Data, mimeType, apiKey);
+                }
+                if (providerId === 'claude') {
+                    return callClaudeVision(base64Data, mimeType, apiKey);
+                }
+                return callGeminiVision(base64Data, mimeType, apiKey);
             }
 
             // --- Tab 2: Tesseract OCR with iOS file:// Blob Worker Fix ---
@@ -3186,9 +3519,17 @@
                 const activeTabAtStart = currentOcrMode;
                 const apiKey = getActiveApiKey();
 
+                if (activeTabAtStart === 'gemini' && apiKey) {
+                    const detectedProv = detectProviderFromKey(apiKey);
+                    if (detectedProv && detectedProv !== currentAiProvider) {
+                        switchAiProvider(detectedProv, true);
+                    }
+                }
+                const activeProvider = AI_PROVIDERS[currentAiProvider] || AI_PROVIDERS.gemini;
+
                 if (activeTabAtStart === 'gemini' && !apiKey) {
-                    setScanStatus('error', 'กรุณาใส่ Gemini API Key หรือสลับไปใช้แท็บ "🆓 สแกนฟรี OCR" / "📋 วางข้อความ"');
-                    showToast('กรุณาใส่ Gemini API Key ก่อนสแกน', 'warn');
+                    setScanStatus('error', 'กรุณาใส่ ' + activeProvider.label + ' หรือสลับไปใช้แท็บ "🆓 สแกนฟรี OCR" / "📋 วางข้อความ"');
+                    showToast('กรุณาใส่ ' + activeProvider.label + ' ก่อนสแกน', 'warn');
                     return;
                 }
 
@@ -3203,7 +3544,7 @@
                 tessWrap.classList.add('hidden');
 
                 try {
-                    // Step 1: Prepare & resize image (higher resolution for Tesseract OCR, 1024px for Gemini)
+                    // Step 1: Prepare & resize image (higher resolution for Tesseract OCR, 1024px for AI Vision)
                     loadingTitle.textContent = '1/3 กำลังเตรียมรูปภาพ...';
                     loadingSub.textContent = 'ย่อขนาดรูปภาพให้เหมาะสมสำหรับ iOS';
                     setScanStatus('info', '1/3 กำลังเตรียมรูปภาพใบเสร็จ...');
@@ -3222,10 +3563,10 @@
                     // Step 2: Execute strictly the selected OCR engine
                     let extractedItems = [];
                     if (activeTabAtStart === 'gemini') {
-                        loadingTitle.textContent = '2/3 กำลังส่งให้ Gemini AI อ่านบิล...';
-                        loadingSub.textContent = 'วิเคราะห์ชื่อเมนู จำนวน และราคาอัตโนมัติ';
-                        setScanStatus('info', '2/3 กำลังส่งรูปภาพให้ Gemini AI อ่านรายการ...');
-                        extractedItems = await callGeminiVision(prepared.base64, prepared.mimeType, apiKey);
+                        loadingTitle.textContent = '2/3 กำลังส่งให้ ' + activeProvider.name + ' อ่านบิล...';
+                        loadingSub.textContent = 'วิเคราะห์ชื่อเมนู จำนวน และราคาตามภาษาต้นฉบับ';
+                        setScanStatus('info', '2/3 กำลังส่งรูปภาพให้ ' + activeProvider.name + ' อ่านรายการ...');
+                        extractedItems = await callSelectedAiVision(prepared.base64, prepared.mimeType, apiKey, activeProvider.id);
                     } else {
                         loadingTitle.textContent = '2/3 กำลังสแกนฟรีในเครื่อง (Tesseract)...';
                         loadingSub.textContent = 'โหลด Blob Worker และอ่านตัวอักษรภาษาไทย+อังกฤษ';
@@ -3260,9 +3601,9 @@
                     if (activeTabAtStart === 'gemini') {
                         setScanStatus(
                             'error',
-                            'Gemini AI Error: ' + rawMsg + ' — แนะนำ: สามารถกดสลับไปใช้แท็บ "📋 วางข้อความ (iOS Live Text)" เพื่อใช้งานได้ทันที 100% ครับ'
+                            activeProvider.name + ' Error: ' + rawMsg + ' — แนะนำ: สามารถกดสลับไปใช้แท็บ "📋 วางข้อความ (iOS Live Text)" เพื่อใช้งานได้ทันที 100% ครับ'
                         );
-                        showToast('Gemini AI อ่านบิลไม่สำเร็จ กรุณาดูรายละเอียดด้านล่าง', 'err');
+                        showToast(activeProvider.name + ' อ่านบิลไม่สำเร็จ กรุณาดูรายละเอียดด้านล่าง', 'err');
                     } else {
                         setScanStatus(
                             'error',
@@ -4722,6 +5063,9 @@
                         case 'switch-mode':
                             switchOcrMode(actionEl.getAttribute('data-mode'));
                             break;
+                        case 'switch-ai-provider':
+                            switchAiProvider(actionEl.getAttribute('data-provider'), false);
+                            break;
                         case 'toggle-key-vis':
                             toggleKeyVisibility();
                             break;
@@ -4884,6 +5228,11 @@
                         if (vatEnabled) renderSummary();
                     } else if (e.target && e.target.id === 'promptpay-id-input') {
                         safeStorage.setItem(STORAGE_KEY_PROMPTPAY, e.target.value);
+                    } else if (e.target && e.target.id === 'gemini-api-key-input') {
+                        const detected = detectProviderFromKey(e.target.value.trim());
+                        if (detected && detected !== currentAiProvider) {
+                            switchAiProvider(detected, true);
+                        }
                     } else if (e.target && e.target.id === 'payment-note-input') {
                         safeStorage.setItem(STORAGE_KEY_PAY, e.target.value);
                     }
