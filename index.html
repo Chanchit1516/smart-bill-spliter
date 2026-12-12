@@ -150,15 +150,58 @@
         }
 
         .brand-icon {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 11px;
-            background: var(--primary-soft);
+            background: #ffffff;
             border: 1px solid var(--border-color);
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+        }
+
+        .brand-mascot-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .mascot-avatar {
+            border-radius: 14px;
+            object-fit: cover;
+            background: #f8fafc;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .toast-mascot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .status-mascot {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .discount-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
         }
 
         .brand-copy {
@@ -2081,19 +2124,7 @@
         <div class="header-inner">
             <div class="brand">
                 <div class="brand-icon" aria-label="น้องบิลลี่ มาสคอต Smart Bill Splitter">
-                    <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#0f766e" stroke-opacity="0.32" stroke-width="2" stroke-linejoin="round"/>
-                        <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#f0fdfa"/>
-                        <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#0f766e"/>
-                        <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#5eead4"/>
-                        <circle cx="25.5" cy="27.5" r="2.7" fill="#111827"/>
-                        <circle cx="38.5" cy="27.5" r="2.7" fill="#111827"/>
-                        <circle cx="26.4" cy="26.6" r="0.9" fill="#ffffff"/>
-                        <circle cx="39.4" cy="26.6" r="0.9" fill="#ffffff"/>
-                        <ellipse cx="21.5" cy="31.8" rx="2.5" ry="1.4" fill="#fca5a5" opacity="0.6"/>
-                        <ellipse cx="42.5" cy="31.8" rx="2.5" ry="1.4" fill="#fca5a5" opacity="0.6"/>
-                        <path d="M27.5 34.5C29 37 35 37 36.5 34.5" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-                    </svg>
+                    <img src="assets/mascot/hero.jpg" alt="Smart Bill Splitter Mascot" class="brand-mascot-img">
                 </div>
                 <div class="brand-copy">
                     <h1 class="brand-title">หารค่าอาหารอัจฉริยะ</h1>
@@ -2230,6 +2261,7 @@
             <div id="image-upload-wrapper">
                 <div id="dropzone" class="upload-zone">
                     <div id="upload-prompt">
+                        <img src="assets/mascot/hero.jpg" alt="พร้อมสแกนใบเสร็จ" class="mascot-avatar mascot-float" style="width: 68px; height: 68px; margin: 0 auto 10px;">
                         <!-- Wrapping <input type="file" style="display:none"> inside <label> guarantees native iOS Edge/Safari Photo Picker popup -->
                         <label class="btn-primary-cta upload-btn">
                             <input type="file" id="receipt-upload-input" accept="image/*" style="display:none;">
@@ -2242,21 +2274,7 @@
                     </div>
 
                     <div id="ocr-loading" class="hidden" style="padding: 6px 0;">
-                        <div style="margin: 0 auto 8px; display: flex; justify-content: center;">
-                            <svg width="58" height="58" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                                <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
-                                <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#f0fdfa"/>
-                                <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#0f766e"/>
-                                <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#5eead4"/>
-                                <rect x="23" y="26.5" width="5" height="2.6" rx="1.3" fill="#111827"/>
-                                <rect x="36" y="26.5" width="5" height="2.6" rx="1.3" fill="#111827"/>
-                                <path d="M29 34.8H35" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
-                                <g class="mascot-scan-beam">
-                                    <rect x="13" y="16" width="38" height="3" rx="1.5" fill="#14b8a6"/>
-                                    <rect x="15" y="19" width="34" height="6" fill="#14b8a6" opacity="0.2"/>
-                                </g>
-                            </svg>
-                        </div>
+                        <img src="assets/mascot/scanning.jpg" alt="กำลังสแกนใบเสร็จ" class="mascot-avatar mascot-float" style="width: 78px; height: 78px; margin: 0 auto 10px;">
                         <p id="loading-title" style="font-size: 14.5px; font-weight: 600; color: var(--primary);">กำลังประมวลผลใบเสร็จ...</p>
                         <p id="loading-sub" style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px;">กรุณารอสักครู่</p>
                         <div id="tesseract-progress-wrap" class="hidden">
@@ -2288,13 +2306,18 @@
 
             <!-- Tab 3 Panel: iOS Live Text Paste (100% Offline, Free) -->
             <div id="livetext-panel" class="panel-inset hidden" style="margin-bottom: 0;">
-                <div class="ocr-info-title">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-                    <span>วางข้อความจากรูป (iOS Live Text — ฟรีไม่ง้อเน็ต)</span>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                    <img src="assets/mascot/livetext.jpg" alt="วางข้อความจากใบเสร็จ" class="mascot-avatar" style="width: 50px; height: 50px;">
+                    <div style="min-width: 0;">
+                        <div class="ocr-info-title">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                            <span>วางข้อความจากรูป (iOS Live Text — ฟรีไม่ง้อเน็ต)</span>
+                        </div>
+                        <p class="ocr-info-sub" style="margin-bottom: 0;">
+                            เปิดรูปในแอป Photos บน iPhone > แตะค้างเลือกข้อความ > กดคัดลอก แล้ววางด้านล่างนี้
+                        </p>
+                    </div>
                 </div>
-                <p class="ocr-info-sub">
-                    เปิดรูปในแอป Photos บน iPhone > แตะค้างเลือกข้อความ > กดคัดลอก แล้ววางด้านล่างนี้
-                </p>
                 <textarea
                     id="livetext-input"
                     class="livetext-textarea"
@@ -2310,7 +2333,7 @@
 
             <!-- Live Status / Error Banner -->
             <div id="scan-status-banner" class="status-banner hidden">
-                <span id="scan-status-icon" style="display: inline-flex; flex-shrink: 0; margin-top: 1px;"></span>
+                <img id="scan-status-icon" src="assets/mascot/scanning.jpg" alt="" class="status-mascot">
                 <div id="scan-status-text" style="flex: 1; word-break: break-word;"></div>
             </div>
         </section>
@@ -2392,19 +2415,7 @@
 
         <!-- Alerts -->
         <div id="unallocated-alert" class="alert-box alert-warn hidden">
-            <span class="mascot-slot-sm" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
-                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#fef3c7"/>
-                    <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#d97706"/>
-                    <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#fcd34d"/>
-                    <circle cx="25.5" cy="28" r="2.5" fill="#111827"/>
-                    <circle cx="38.5" cy="27.2" r="2.5" fill="#111827"/>
-                    <circle cx="32" cy="35.2" r="2.2" fill="none" stroke="#111827" stroke-width="2.1"/>
-                    <circle cx="49" cy="14" r="8.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
-                    <text x="49" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">!</text>
-                </svg>
-            </span>
+            <img src="assets/mascot/warning.jpg" alt="ยังมีรายการค้าง" class="mascot-avatar" style="width: 44px; height: 44px;">
             <div>
                 <div style="font-weight: 600;">ยังมียอดที่ไม่ได้เลือกคนหาร</div>
                 <div style="margin-top: 2px; font-weight: 500;">
@@ -2415,21 +2426,7 @@
         </div>
 
         <div id="allocated-success" class="alert-box alert-ok hidden">
-            <span class="mascot-slot-sm" aria-hidden="true">
-                <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
-                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
-                    <path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#f0fdfa"/>
-                    <rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#0f766e"/>
-                    <rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#5eead4"/>
-                    <path d="M22.5 28.5C23.5 26 27 26 28 28.5" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-                    <path d="M36 28.5C37 26 40.5 26 41.5 28.5" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-                    <ellipse cx="21.5" cy="31.8" rx="2.6" ry="1.4" fill="#fca5a5" opacity="0.6"/>
-                    <ellipse cx="42.5" cy="31.8" rx="2.6" ry="1.4" fill="#fca5a5" opacity="0.6"/>
-                    <path d="M27 34C28.8 37.5 35.2 37.5 37 34" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="48" cy="46" r="9" fill="#059669" stroke="#ffffff" stroke-width="2"/>
-                    <path d="M44.5 46.2L47 48.7L51.8 43.8" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </span>
+            <img src="assets/mascot/celebrate.jpg" alt="จัดสรรครบแล้ว" class="mascot-avatar" style="width: 44px; height: 44px;">
             <span style="font-weight: 600;">จัดสรรครบทุกรายการแล้ว ยอดตรงกับบิล 100%</span>
         </div>
 
@@ -2445,10 +2442,13 @@
 
             <!-- Discount, Service Charge & VAT Box -->
             <div class="panel-inset">
-                <label class="field-label" for="discount-value-input">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
-                    <span>ส่วนลด &amp; ค่าบริการ / ภาษี (หารตามสัดส่วนจริง)</span>
-                </label>
+                <div class="discount-header-row">
+                    <label class="field-label" for="discount-value-input" style="margin-bottom: 0;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                        <span>ส่วนลด &amp; ค่าบริการ / ภาษี (หารตามสัดส่วนจริง)</span>
+                    </label>
+                    <img id="discount-mascot" src="assets/mascot/discount.jpg" alt="ส่วนลด" class="mascot-avatar hidden" style="width: 36px; height: 36px;">
+                </div>
                 <div class="charges-row">
                     <input
                         type="number"
@@ -2682,7 +2682,7 @@
 
     <!-- Toast -->
     <div id="toast" class="toast">
-        <span id="toast-icon" style="display: inline-flex; align-items: center;"></span>
+        <img id="toast-icon" src="assets/mascot/hero.jpg" alt="" class="toast-mascot">
         <span id="toast-msg">แจ้งเตือน</span>
     </div>
 
@@ -2744,6 +2744,16 @@
                     placeholder: 'วาง Claude Key (sk-ant-...)',
                     storageKey: 'smart_bill_splitter_claude_key'
                 }
+            };
+            const MASCOT_ASSETS = {
+                hero: 'assets/mascot/hero.jpg',
+                scanning: 'assets/mascot/scanning.jpg',
+                livetext: 'assets/mascot/livetext.jpg',
+                empty: 'assets/mascot/empty.jpg',
+                warning: 'assets/mascot/warning.jpg',
+                celebrate: 'assets/mascot/celebrate.jpg',
+                discount: 'assets/mascot/discount.jpg',
+                share: 'assets/mascot/share.jpg'
             };
             const PERSON_RGB = {
                 light: [
@@ -2823,7 +2833,7 @@
                     .replace(/'/g, '&#39;');
             }
 
-            function showToast(message, type) {
+            function showToast(message, type, mascotKey) {
                 try {
                     const toast = document.getElementById('toast');
                     const icon = document.getElementById('toast-icon');
@@ -2831,13 +2841,10 @@
                     if (!toast || !icon || !msg) return;
 
                     msg.textContent = message;
-                    if (type === 'err') {
-                        icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
-                    } else if (type === 'warn') {
-                        icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
-                    } else {
-                        icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
-                    }
+                    const resolvedKey = (mascotKey && MASCOT_ASSETS[mascotKey])
+                        ? mascotKey
+                        : ((type === 'err' || type === 'warn') ? 'warning' : (type === 'ok' ? 'celebrate' : 'hero'));
+                    icon.src = MASCOT_ASSETS[resolvedKey];
                     toast.classList.add('show');
 
                     if (toastTimer) clearTimeout(toastTimer);
@@ -2860,13 +2867,9 @@
                     return;
                 }
                 banner.className = 'status-banner ' + type;
-                if (type === 'error') {
-                    icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
-                } else if (type === 'success') {
-                    icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
-                } else {
-                    icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-                }
+                icon.src = type === 'error'
+                    ? MASCOT_ASSETS.warning
+                    : (type === 'success' ? MASCOT_ASSETS.celebrate : MASCOT_ASSETS.scanning);
                 text.textContent = message;
                 banner.classList.remove('hidden');
             }
@@ -3674,7 +3677,7 @@
                     });
                     renderAll();
                     setScanStatus('success', 'แปลงข้อความสำเร็จ! พบรายการอาหาร ' + items.length + ' รายการ เลื่อนลงเพื่อกดเลือกคนหารได้เลย');
-                    showToast('แปลงข้อความสำเร็จ ' + items.length + ' รายการ!', 'ok');
+                    showToast('แปลงข้อความสำเร็จ ' + items.length + ' รายการ!', 'ok', 'livetext');
                 } else {
                     setScanStatus('error', 'ไม่พบบรรทัดที่มีตัวเลขราคาท้ายบรรทัด (ตัวอย่างรูปแบบ: "แกงเขียวหวานไก่ 60.00")');
                     showToast('ไม่พบรายการที่มีราคาชัดเจน', 'warn');
@@ -3968,23 +3971,7 @@
                 if (items.length === 0) {
                     container.innerHTML =
                         '<div class="card empty-state-card">' +
-                            '<div class="mascot-float" style="margin:0 auto 12px;">' +
-                                '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-                                    '<path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V53L42.7 49.5L37.3 53L32 49.5L26.7 53L21.3 49.5L16 53V11Z" fill="#ffffff" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>' +
-                                    '<path d="M16 11C16 8.8 17.8 7 20 7H44C46.2 7 48 8.8 48 11V16H16V11Z" fill="#f0fdfa"/>' +
-                                    '<rect x="22" y="10.5" width="11" height="2.6" rx="1.3" fill="#0f766e"/>' +
-                                    '<rect x="36" y="10.5" width="6" height="2.6" rx="1.3" fill="#5eead4"/>' +
-                                    '<circle cx="25" cy="27.5" r="2.5" fill="#111827"/>' +
-                                    '<circle cx="38" cy="27.5" r="2.5" fill="#111827"/>' +
-                                    '<circle cx="25.9" cy="26.6" r="0.85" fill="#ffffff"/>' +
-                                    '<circle cx="38.9" cy="26.6" r="0.85" fill="#ffffff"/>' +
-                                    '<ellipse cx="21.5" cy="31.8" rx="2.4" ry="1.3" fill="#fca5a5" opacity="0.5"/>' +
-                                    '<ellipse cx="42.5" cy="31.8" rx="2.4" ry="1.3" fill="#fca5a5" opacity="0.5"/>' +
-                                    '<path d="M29 35C30.8 36.8 33.2 36.8 35 35" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>' +
-                                    '<circle cx="49" cy="14" r="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>' +
-                                    '<path d="M49 10.8V17.2M45.8 14H52.2" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/>' +
-                                '</svg>' +
-                            '</div>' +
+                            '<img src="' + MASCOT_ASSETS.empty + '" alt="ยังไม่มีรายการอาหาร" class="mascot-avatar mascot-float" style="width:88px;height:88px;margin:0 auto 12px;">' +
                             '<h3 style="font-size:15.5px;font-weight:600;color:var(--text-main);margin-bottom:6px;">ยังไม่มีรายการอาหารในบิล</h3>' +
                             '<p style="font-size:13px;color:var(--text-muted);max-width:340px;margin:0 auto 16px;">' +
                                 'อัปโหลดรูปใบเสร็จ วางข้อความจากรูปด้านบน หรือกดเพิ่มรายการอาหารด้วยตัวเองได้เลย' +
@@ -4270,9 +4257,14 @@
 
                 const subtotalRow = document.getElementById('summary-subtotal-row');
                 const discountRow = document.getElementById('summary-discount-row');
+                const discountMascot = document.getElementById('discount-mascot');
                 const scRow = document.getElementById('summary-sc-row');
                 const vatRow = document.getElementById('summary-vat-row');
                 const hasAdjustments = discountAmount > 0 || serviceChargeAmount > 0 || vatAmount > 0;
+
+                if (discountMascot) {
+                    discountMascot.classList.toggle('hidden', !(discountAmount > 0));
+                }
 
                 if (subtotalRow) {
                     subtotalRow.classList.toggle('hidden', !hasAdjustments);
@@ -4550,7 +4542,7 @@
                 textarea.select();
                 try {
                     document.execCommand('copy');
-                    showToast('คัดลอกสรุปส่งเข้า LINE เรียบร้อยแล้ว!', 'ok');
+                    showToast('คัดลอกสรุปส่งเข้า LINE เรียบร้อยแล้ว!', 'ok', 'share');
                 } catch (e) {
                     showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'err');
                 }
@@ -4562,7 +4554,7 @@
                 if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                     navigator.clipboard.writeText(text)
                         .then(function () {
-                            showToast('คัดลอกสรุปส่งเข้า LINE เรียบร้อยแล้ว!', 'ok');
+                            showToast('คัดลอกสรุปส่งเข้า LINE เรียบร้อยแล้ว!', 'ok', 'share');
                         })
                         .catch(function () {
                             fallbackCopyText(text);
@@ -5004,7 +4996,7 @@
                 a.href = dataUrl;
                 a.download = filename;
                 a.click();
-                showToast('บันทึกไฟล์แล้ว (บน iPhone อยู่ในแอป "ไฟล์" > Downloads)', 'ok');
+                showToast('บันทึกไฟล์แล้ว (บน iPhone อยู่ในแอป "ไฟล์" > Downloads)', 'ok', 'share');
             }
 
             function downloadQrPng() {
@@ -5412,12 +5404,12 @@
                                 it.sharedBy = people.map(function (p) { return p.id; });
                             });
                             renderAll();
-                            showToast('เลือกทุกคนหารทุกรายการแล้ว', 'ok');
+                            showToast('เลือกทุกคนหารทุกรายการแล้ว', 'ok', 'celebrate');
                             break;
                         case 'clear-all-selections':
                             items.forEach(function (it) { it.sharedBy = []; });
                             renderAll();
-                            showToast('ล้างการเลือกทั้งหมดแล้ว', 'ok');
+                            showToast('ล้างการเลือกทั้งหมดแล้ว', 'warn', 'warning');
                             break;
                         case 'open-add-modal':
                             openAddModal();
@@ -5434,7 +5426,7 @@
                         case 'delete-item':
                             items = items.filter(function (i) { return i.id !== itemId; });
                             renderAll();
-                            showToast('ลบรายการแล้ว', 'ok');
+                            showToast('ลบรายการแล้ว', 'warn', 'warning');
                             break;
                         case 'toggle-person': {
                             const item = items.find(function (i) { return i.id === itemId; });
@@ -5605,11 +5597,11 @@
                                     target.qty = qty;
                                     target.price = price;
                                 }
-                                showToast('แก้ไขรายการเรียบร้อย', 'ok');
+                                showToast('แก้ไขรายการเรียบร้อย', 'ok', 'celebrate');
                             } else {
                                 const newId = items.length > 0 ? Math.max.apply(null, items.map(function (i) { return i.id; })) + 1 : 1;
                                 items.push({ id: newId, qty: qty, name: name, price: price, sharedBy: [] });
-                                showToast('เพิ่มรายการเรียบร้อย', 'ok');
+                                showToast('เพิ่มรายการเรียบร้อย', 'ok', 'celebrate');
                             }
                             closeItemModal();
                             renderAll();
