@@ -5077,6 +5077,57 @@
                 ctx.restore();
             }
 
+            function drawMascotBadgeOnCanvas(ctx, x, y, size, imgEl) {
+                if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) {
+                    drawMiniBillyOnCanvas(ctx, x + 3, y);
+                    return false;
+                }
+                const r = size / 2;
+                const cx = x + r;
+                const cy = y + r;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x, y, size, size);
+
+                // Crop center 74% so the circular mascot badge fills cleanly without white outer margin
+                const sw = imgEl.naturalWidth;
+                const sh = imgEl.naturalHeight;
+                const cropFrac = 0.76;
+                const cw = sw * cropFrac;
+                const ch = sh * cropFrac;
+                const sx = (sw - cw) / 2;
+                const sy = (sh - ch) / 2;
+                ctx.drawImage(imgEl, sx, sy, cw, ch, x, y, size, size);
+                ctx.restore();
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+                return true;
+            }
+
+            let summaryMascotImgCache = null;
+            function getSummaryMascotImg() {
+                const headerImg = document.querySelector('.brand-mascot-img');
+                if (headerImg && headerImg.complete && headerImg.naturalWidth > 0) {
+                    return headerImg;
+                }
+                if (!summaryMascotImgCache) {
+                    summaryMascotImgCache = new Image();
+                    summaryMascotImgCache.src = MASCOT_ASSETS.hero;
+                }
+                return summaryMascotImgCache;
+            }
+
             function fitCanvasText(ctx, text, maxWidth) {
                 const raw = String(text || '');
                 if (typeof ctx.measureText !== 'function' || ctx.measureText(raw).width <= maxWidth) {
@@ -5141,15 +5192,26 @@
                 ctx.fillStyle = '#14b8a6';
                 ctx.fillRect(0, 0, w, 3);
 
-                // Mini Billy Mascot
-                drawMiniBillyOnCanvas(ctx, 18, 29);
+                // New Mascot Badge (with fallback if image not loaded yet or opened via file://)
+                const canDrawBitmap = window.location.protocol !== 'file:';
+                const mascotImg = canDrawBitmap ? getSummaryMascotImg() : null;
+                const drewMascot = drawMascotBadgeOnCanvas(ctx, 16, 29, 40, mascotImg);
+                if (!drewMascot && mascotImg && !mascotImg.dataset.hooked) {
+                    mascotImg.dataset.hooked = '1';
+                    mascotImg.addEventListener('load', function () {
+                        const modal = document.getElementById('summary-img-modal');
+                        if (modal && modal.classList.contains('open')) {
+                            openSummaryImageModal();
+                        }
+                    }, { once: true });
+                }
 
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '700 16.5px ' + fontStack;
-                ctx.fillText('สรุปยอดหารค่าอาหาร', 64, 44);
+                ctx.fillText('สรุปยอดหารค่าอาหาร', 66, 44);
                 ctx.font = '500 12px ' + fontStack;
                 ctx.fillStyle = '#a1a1aa';
-                ctx.fillText('Smart Bill Splitter • ' + people.length + ' คน • ' + items.length + ' รายการ', 64, 65);
+                ctx.fillText('Smart Bill Splitter • ' + people.length + ' คน • ' + items.length + ' รายการ', 66, 65);
 
                 // Right-Aligned Frosted Total Pill
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
