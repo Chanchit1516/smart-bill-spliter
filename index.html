@@ -2669,8 +2669,8 @@
             </div>
 
             <div class="summary-options-row">
-                <button type="button" id="btn-toggle-bold" class="format-toggle-chip active" data-action="toggle-summary-bold" aria-pressed="true">
-                    <span class="charge-check">✓</span>
+                <button type="button" id="btn-toggle-bold" class="format-toggle-chip" data-action="toggle-summary-bold" aria-pressed="false">
+                    <span class="charge-check"></span>
                     <span>เน้นตัวหนา (*ข้อความ*)</span>
                 </button>
                 <button type="button" id="btn-toggle-text-preview" class="btn-collapse" data-action="toggle-summary-preview" aria-expanded="false">
@@ -2948,7 +2948,7 @@
             let items = [];
             let billRestaurantName = '';
             let billDateTime = '';
-            let summaryBoldEnabled = true;
+            let summaryBoldEnabled = false;
             let isSummaryPreviewOpen = false;
             let discountType = 'baht'; // 'baht' | 'percent'
             let discountValue = 0;
@@ -3160,7 +3160,7 @@
                 applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
 
                 const savedBold = safeStorage.getItem(STORAGE_KEY_SUMMARY_BOLD);
-                summaryBoldEnabled = savedBold === '0' ? false : true;
+                summaryBoldEnabled = savedBold === '1';
                 syncBoldToggleUi();
             }
 
@@ -3838,7 +3838,11 @@
                     if (candidate.length > 60) continue;
                     if (datePattern.test(candidate)) continue;
                     if (skipHeaderRegex.test(candidate)) continue;
+                    if (/[\[\]{}|]/.test(candidate)) continue;
                     if (/^[\d\s\-/:.#+(),]+$/.test(candidate)) continue;
+                    const tokens = candidate.split(/\s+/);
+                    const singleCharTokens = tokens.filter(function (t) { return t.length <= 1; }).length;
+                    if (tokens.length >= 4 && singleCharTokens >= 3) continue;
                     restaurantName = candidate;
                     break;
                 }
@@ -3906,7 +3910,11 @@
                     }
 
                     if (isNaN(price) || price <= 0 || price > 100000) continue;
-                    namePart = namePart.replace(/^[-–•*.:]+|[-–•*.:]+$/g, '').trim();
+                    namePart = namePart
+                        .replace(/\s+/g, ' ')
+                        .replace(/^[|│\[\]{}()'"`.,:;!~_\\/\-•–*]+\s*/g, '')
+                        .replace(/[-–•*.:]+$/g, '')
+                        .trim();
                     if (namePart.length >= 2) {
                         parsed.push({
                             name: namePart,
@@ -4755,6 +4763,13 @@
                 document.getElementById('image-modal').classList.remove('open');
             }
 
+            function cleanSummaryItemName(raw) {
+                return String(raw || '')
+                    .replace(/\s+/g, ' ')
+                    .replace(/^[|│\[\]{}()'"`.,:;!~_\\/\-•–*]+\s*/g, '')
+                    .trim();
+            }
+
             function buildSummaryText() {
                 const summary = calculateBillSummary();
                 const subtotal = summary.subtotal;
@@ -4769,7 +4784,8 @@
                     return summaryBoldEnabled ? ('*' + str + '*') : str;
                 }
 
-                const restName = (billRestaurantName || '').trim();
+                const divider = '───────────────';
+                const restName = cleanSummaryItemName(billRestaurantName);
                 const dtText = getEffectiveBillDateTime();
 
                 let text = '🧾 ' + fmtBold('สรุปยอดหารค่าอาหาร') + ' (' + people.length + ' คน)\n';
@@ -4787,26 +4803,55 @@
                 } else {
                     text += '💰 ยอดรวมทั้งบิล: ' + fmtBold(formatMoney(grandTotal) + ' บาท') + '\n';
                 }
-                text += '━━━━━━━━━━━━━━━\n\n';
+                text += divider + '\n\n';
 
-                personTotals.forEach(function (p, idx) {
-                    const animal = ANIMAL_EMOJIS[idx % ANIMAL_EMOJIS.length];
-                    text += animal + ' ' + fmtBold(p.name) + ' — ' + fmtBold(formatMoney(p.total) + ' บาท') + '\n';
-                    if (p.breakdown.length > 0) {
-                        p.breakdown.forEach(function (b) {
-                            text += '  • ' + b.name + ' (' + formatMoney(b.splitPrice) + ')\n';
-                        });
-                        if (p.discount > 0) text += '  • ส่วนลด (-' + formatMoney(p.discount) + ')\n';
-                        if (p.serviceCharge > 0) text += '  • Service Charge (+' + formatMoney(p.serviceCharge) + ')\n';
-                        if (p.vat > 0) text += '  • VAT (+' + formatMoney(p.vat) + ')\n';
-                    } else {
-                        text += '  • (ไม่มีรายการ)\n';
-                    }
-                    if (idx < personTotals.length - 1) text += '\n';
-                });
+                // Check if all people share the exact same items & amounts (avoid repeating identical long lists)
+                let isAllEqualSplit = false;
+                if (personTotals.length > 1 && personTotals[0].breakdown.length > 1) {
+                    const sig0 = personTotals[0].breakdown.map(function (b) {
+                        return cleanSummaryItemName(b.name) + ':' + formatMoney(b.splitPrice);
+                    }).join('|') + '||' + formatMoney(personTotals[0].total);
+                    isAllEqualSplit = personTotals.every(function (p) {
+                        const sig = p.breakdown.map(function (b) {
+                            return cleanSummaryItemName(b.name) + ':' + formatMoney(b.splitPrice);
+                        }).join('|') + '||' + formatMoney(p.total);
+                        return sig === sig0;
+                    });
+                }
+
+                if (isAllEqualSplit) {
+                    personTotals.forEach(function (p, idx) {
+                        const animal = ANIMAL_EMOJIS[idx % ANIMAL_EMOJIS.length];
+                        text += animal + ' ' + fmtBold(p.name) + ' — ' + fmtBold(formatMoney(p.total) + ' บาท') + '\n';
+                    });
+                    const firstPerson = personTotals[0];
+                    text += '\n📋 รายการที่หารร่วมกัน (' + firstPerson.breakdown.length + ' รายการ)\n';
+                    firstPerson.breakdown.forEach(function (b) {
+                        text += '  • ' + cleanSummaryItemName(b.name) + ' (' + formatMoney(b.splitPrice) + ')\n';
+                    });
+                    if (firstPerson.discount > 0) text += '  • ส่วนลด (-' + formatMoney(firstPerson.discount) + ')\n';
+                    if (firstPerson.serviceCharge > 0) text += '  • Service Charge (+' + formatMoney(firstPerson.serviceCharge) + ')\n';
+                    if (firstPerson.vat > 0) text += '  • VAT (+' + formatMoney(firstPerson.vat) + ')\n';
+                } else {
+                    personTotals.forEach(function (p, idx) {
+                        const animal = ANIMAL_EMOJIS[idx % ANIMAL_EMOJIS.length];
+                        text += animal + ' ' + fmtBold(p.name) + ' — ' + fmtBold(formatMoney(p.total) + ' บาท') + '\n';
+                        if (p.breakdown.length > 0) {
+                            p.breakdown.forEach(function (b) {
+                                text += '  • ' + cleanSummaryItemName(b.name) + ' (' + formatMoney(b.splitPrice) + ')\n';
+                            });
+                            if (p.discount > 0) text += '  • ส่วนลด (-' + formatMoney(p.discount) + ')\n';
+                            if (p.serviceCharge > 0) text += '  • Service Charge (+' + formatMoney(p.serviceCharge) + ')\n';
+                            if (p.vat > 0) text += '  • VAT (+' + formatMoney(p.vat) + ')\n';
+                        } else {
+                            text += '  • (ไม่มีรายการ)\n';
+                        }
+                        if (idx < personTotals.length - 1) text += '\n';
+                    });
+                }
 
                 if (grandTotal - allocatedTotal > 0.01) {
-                    text += '\n━━━━━━━━━━━━━━━\n';
+                    text += '\n' + divider + '\n';
                     text += '⚠️ ยอดที่ยังไม่ถูกจัดสรร: ' + fmtBold(formatMoney(grandTotal - allocatedTotal) + ' บาท') + '\n';
                 }
 
@@ -4815,7 +4860,7 @@
                 const payNoteEl = document.getElementById('payment-note-input');
                 const payNote = payNoteEl ? payNoteEl.value.trim() : '';
                 if (ppId || payNote) {
-                    text += '\n━━━━━━━━━━━━━━━\n';
+                    text += '\n' + divider + '\n';
                     if (ppId) text += '📱 พร้อมเพย์: ' + ppId + '\n';
                     if (payNote) text += '💳 ช่องทางโอนเงิน: ' + payNote + '\n';
                 }
