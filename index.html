@@ -1521,6 +1521,24 @@
             margin-bottom: 6px;
         }
 
+        .bill-meta-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 8px;
+        }
+
+        .bill-datetime-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (max-width: 460px) {
+            .bill-meta-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .charges-row {
             display: flex;
             align-items: center;
@@ -1832,6 +1850,71 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
             margin-top: 8px;
+        }
+
+        .summary-options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 12px 0 10px;
+            flex-wrap: wrap;
+        }
+
+        .format-toggle-chip {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .format-toggle-chip:hover {
+            border-color: var(--border-strong);
+            color: var(--text-main);
+        }
+
+        .format-toggle-chip.active {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .format-toggle-chip .charge-check {
+            width: 15px;
+            height: 15px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .format-toggle-chip.active .charge-check {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .summary-text-preview {
+            margin-top: 4px;
+            margin-bottom: 10px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 12.5px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 280px;
+            overflow-y: auto;
         }
 
         .btn-line-direct {
@@ -2444,6 +2527,43 @@
                 <span class="card-hint">แตะเพื่อดูรายการ</span>
             </div>
 
+            <!-- Bill Metadata (Restaurant Name & Date/Time) -->
+            <div class="panel-inset">
+                <div class="bill-meta-grid">
+                    <div>
+                        <label class="field-label" for="bill-restaurant-input">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>
+                            <span>ชื่อร้าน / มื้ออาหาร (ไม่บังคับ)</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="bill-restaurant-input"
+                            class="input-clean"
+                            style="height: 40px;"
+                            placeholder="เช่น MK สุกี้, ปิ้งย่างกับเพื่อน"
+                        >
+                    </div>
+                    <div>
+                        <label class="field-label" for="bill-datetime-input">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                            <span>วัน &amp; เวลา (ว่างไว้ = เวลาปัจจุบัน)</span>
+                        </label>
+                        <div class="bill-datetime-row">
+                            <input
+                                type="text"
+                                id="bill-datetime-input"
+                                class="input-clean"
+                                style="height: 40px; flex: 1; min-width: 0;"
+                                placeholder="อัตโนมัติตามเวลาปัจจุบัน"
+                            >
+                            <button type="button" class="btn-surface" style="height: 40px; width: 40px; padding: 0; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;" data-action="fill-now-datetime" title="ใช้วันและเวลาปัจจุบัน" aria-label="ใช้วันและเวลาปัจจุบัน">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Discount, Service Charge & VAT Box -->
             <div class="panel-inset">
                 <div class="discount-header-row">
@@ -2548,7 +2668,18 @@
                 </div>
             </div>
 
-            <div style="margin-top: 14px;">
+            <div class="summary-options-row">
+                <button type="button" id="btn-toggle-bold" class="format-toggle-chip active" data-action="toggle-summary-bold" aria-pressed="true">
+                    <span class="charge-check">✓</span>
+                    <span>เน้นตัวหนา (*ข้อความ*)</span>
+                </button>
+                <button type="button" id="btn-toggle-text-preview" class="btn-collapse" data-action="toggle-summary-preview" aria-expanded="false">
+                    <span>ดูตัวอย่างข้อความ</span>
+                </button>
+            </div>
+            <pre id="summary-text-preview" class="summary-text-preview hidden"></pre>
+
+            <div style="margin-top: 10px;">
                 <button type="button" class="btn-primary-cta" data-action="copy-summary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                     <span>คัดลอกสรุปส่งเข้า LINE</span>
@@ -2719,6 +2850,8 @@
             const STORAGE_KEY_PAY = 'smart_bill_splitter_payment_note';
             const STORAGE_KEY_PROMPTPAY = 'smart_bill_splitter_promptpay_id';
             const STORAGE_KEY_THEME = 'smart_bill_splitter_theme';
+            const STORAGE_KEY_SUMMARY_BOLD = 'smart_bill_splitter_summary_bold';
+            const ANIMAL_EMOJIS = ['🐶', '🐱', '🐰', '🐻', '🐼', '🦊', '🐨', '🐷', '🐸', '🦁', '🐯', '🐮', '🐵', '🐥', '🐧', '🐙', '🦄', '🐝', '🐢', '🐳'];
             const DEFAULT_API_KEY = '';
             const AI_PROVIDERS = {
                 gemini: {
@@ -2813,6 +2946,10 @@
             ];
             let nextPersonId = 4;
             let items = [];
+            let billRestaurantName = '';
+            let billDateTime = '';
+            let summaryBoldEnabled = true;
+            let isSummaryPreviewOpen = false;
             let discountType = 'baht'; // 'baht' | 'percent'
             let discountValue = 0;
             let serviceChargeEnabled = false;
@@ -2822,6 +2959,54 @@
             let expandedPersonId = null;
             let expandedSharesItemId = null;
             let toastTimer = null;
+
+            function formatThaiDateTimeNow() {
+                const d = new Date();
+                const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+                const day = d.getDate();
+                const month = months[d.getMonth()] || '';
+                const yearBe = d.getFullYear() + 543;
+                const hh = String(d.getHours()).padStart(2, '0');
+                const mm = String(d.getMinutes()).padStart(2, '0');
+                return day + ' ' + month + ' ' + yearBe + ' • ' + hh + ':' + mm + ' น.';
+            }
+
+            function getEffectiveBillDateTime() {
+                const custom = (billDateTime || '').trim();
+                return custom || formatThaiDateTimeNow();
+            }
+
+            function syncBoldToggleUi() {
+                const btn = document.getElementById('btn-toggle-bold');
+                if (!btn) return;
+                btn.classList.toggle('active', summaryBoldEnabled);
+                btn.setAttribute('aria-pressed', summaryBoldEnabled ? 'true' : 'false');
+                const chk = btn.querySelector('.charge-check');
+                if (chk) chk.textContent = summaryBoldEnabled ? '✓' : '';
+            }
+
+            function updateSummaryTextPreview() {
+                if (!isSummaryPreviewOpen) return;
+                const el = document.getElementById('summary-text-preview');
+                if (el) el.textContent = buildSummaryText();
+            }
+
+            function applyBillMetadata(meta) {
+                if (!meta) return;
+                const nextRest = typeof meta.restaurantName === 'string' ? meta.restaurantName.trim() : '';
+                const nextDt = typeof meta.receiptDateTime === 'string' ? meta.receiptDateTime.trim() : '';
+                if (nextRest) {
+                    billRestaurantName = nextRest;
+                    const restEl = document.getElementById('bill-restaurant-input');
+                    if (restEl) restEl.value = nextRest;
+                }
+                if (nextDt) {
+                    billDateTime = nextDt;
+                    const dtEl = document.getElementById('bill-datetime-input');
+                    if (dtEl) dtEl.value = nextDt;
+                }
+                updateSummaryTextPreview();
+            }
 
             function formatMoney(num) {
                 const n = Number(num) || 0;
@@ -2973,6 +3158,10 @@
 
                 const savedTheme = safeStorage.getItem(STORAGE_KEY_THEME);
                 applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+                const savedBold = safeStorage.getItem(STORAGE_KEY_SUMMARY_BOLD);
+                summaryBoldEnabled = savedBold === '0' ? false : true;
+                syncBoldToggleUi();
             }
 
             function switchOcrMode(mode) {
@@ -3134,10 +3323,10 @@
             // --- Tab 1: Shared AI Vision Prompt, JSON Parser & Multi-Provider Callers ---
             function getReceiptVisionPrompt() {
                 return (
-                    'อ่านรูปภาพใบเสร็จค่าอาหารนี้ แล้วสกัดรายการอาหาร เครื่องดื่ม รวมถึง VAT และ Service Charge ที่เรียกเก็บจริงออกมาเป็น JSON Object\n' +
-                    'รูปแบบที่ต้องการ: {"items": [{"name": "ชื่อเมนูตามจริงบนใบเสร็จ", "qty": 1, "price": 60.00}], "extraPercent": 0}\n' +
+                    'อ่านรูปภาพใบเสร็จค่าอาหารนี้ แล้วสกัดชื่อร้านอาหาร วันที่/เวลา และรายการอาหาร เครื่องดื่ม รวมถึง VAT และ Service Charge ที่เรียกเก็บจริงออกมาเป็น JSON Object\n' +
+                    'รูปแบบที่ต้องการ: {"restaurantName": "ชื่อร้านอาหารตามจริงบนใบเสร็จ (ถ้าไม่พบให้ใส่ \"\")", "receiptDateTime": "วันที่และเวลาบนใบเสร็จตามจริง เช่น 14/12/2026 13:45 (ถ้าไม่พบให้ใส่ \"\")", "items": [{"name": "ชื่อเมนูตามจริงบนใบเสร็จ", "qty": 1, "price": 60.00}], "extraPercent": 0}\n' +
                     'กฎการสกัดข้อมูล:\n' +
-                    '1. คงภาษาและข้อความต้นฉบับบนใบเสร็จไว้ตามจริงทุกประการ ห้ามแปลภาษาเด็ดขาด (DO NOT TRANSLATE): ถ้าบนใบเสร็จเป็นภาษาไทยให้แสดงภาษาไทย ถ้าเป็นภาษาอังกฤษให้แสดงภาษาอังกฤษ และถ้ามีทั้งไทยและอังกฤษปนกันให้คงไว้ตามที่ปรากฏบนใบเสร็จ\n' +
+                    '1. คงภาษาและข้อความต้นฉบับบนใบเสร็จไว้ตามจริงทุกประการ ห้ามแปลภาษาเด็ดขาด (DO NOT TRANSLATE): ทั้งชื่อร้านอาหาร (restaurantName) และชื่อรายการอาหาร (items[].name) ถ้าบนใบเสร็จเป็นภาษาไทยให้แสดงภาษาไทย ถ้าเป็นภาษาอังกฤษให้แสดงภาษาอังกฤษ และถ้ามีทั้งไทยและอังกฤษปนกันให้คงไว้ตามที่ปรากฏบนใบเสร็จ\n' +
                     '2. ใน array "items" ให้ใส่รายการอาหาร เครื่องดื่ม และหากมี Service Charge หรือ VAT แยกบรรทัดในใบเสร็จ ให้ใส่เป็นรายการใน items ด้วยเลย (ใช้ชื่อตามบนใบเสร็จ)\n' +
                     '3. ห้ามดึงบรรทัดยอดรวมย่อย (Subtotal), ยอดรวมสุทธิ (Grand Total / Net Total / ยอดสุทธิ), เงินสด (Cash), เงินทอน (Change)\n' +
                     '4. "price" ต้องเป็นราคารวมสุทธิของบรรทัดนั้น (qty × ราคาต่อหน่วย) ห้ามใส่ราคาต่อหน่วยเด็ดขาด: หากใบเสร็จแสดงจำนวนมากกว่า 1 เช่น "x2", "*2", "2x", "2 ชิ้น" แล้วมีเพียงราคาต่อหน่วย (เช่น "น้ำเปล่า x2 10.00" หรือ "2 * 10.00") ให้คำนวณคูณจำนวนให้เรียบร้อยเป็น 20.00 (price = 20) และตรวจสอบให้ผลรวมของ items[].price สอดคล้องกับยอดรวมในใบเสร็จ\n' +
@@ -3191,7 +3380,18 @@
                     }
                 }
 
-                return extractedList;
+                const cleanRestaurant = (!Array.isArray(parsed) && parsed && typeof parsed.restaurantName === 'string')
+                    ? parsed.restaurantName.trim()
+                    : '';
+                const cleanDateTime = (!Array.isArray(parsed) && parsed && typeof parsed.receiptDateTime === 'string')
+                    ? parsed.receiptDateTime.trim()
+                    : '';
+
+                return {
+                    items: extractedList,
+                    restaurantName: cleanRestaurant,
+                    receiptDateTime: cleanDateTime
+                };
             }
 
             // --- Provider 1: Gemini AI Vision (Auto-detects 'AQ.' Vertex Express vs AI Studio Key) ---
@@ -3583,10 +3783,70 @@
                     const result = await worker.recognize(ocrImageUrl);
                     updateTesseractProgress(100);
                     const rawText = (result && result.data && result.data.text) ? result.data.text : '';
-                    return parseReceiptLinesToItems(rawText);
+                    const meta = extractReceiptMetadataFromText(rawText);
+                    return {
+                        items: parseReceiptLinesToItems(rawText),
+                        restaurantName: meta.restaurantName,
+                        receiptDateTime: meta.receiptDateTime
+                    };
                 } finally {
                     await worker.terminate().catch(function () {});
                 }
+            }
+
+            // --- Metadata Heuristic Extractor (Used by Tesseract OCR & Tab 3 iOS Live Text) ---
+            function extractReceiptMetadataFromText(rawText) {
+                const lines = String(rawText || '')
+                    .split(/\r?\n/)
+                    .map(function (l) { return l.replace(/\s+/g, ' ').trim(); })
+                    .filter(Boolean);
+
+                const datePattern = /(\d{1,2}\s*(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*\d{2,4}|\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b|\b\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\b)/;
+                const timePattern = /(\b\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:AM|PM|am|pm|น\.?))?)/;
+
+                let receiptDateTime = '';
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    const dMatch = line.match(datePattern);
+                    if (dMatch) {
+                        const dateStr = dMatch[1].trim();
+                        const tMatch = line.match(timePattern);
+                        let timeStr = tMatch ? tMatch[1].trim() : '';
+                        if (!timeStr && i + 1 < lines.length) {
+                            const nextTMatch = lines[i + 1].match(timePattern);
+                            if (nextTMatch && lines[i + 1].length <= 32) {
+                                timeStr = nextTMatch[1].trim();
+                            }
+                        }
+                        receiptDateTime = timeStr ? (dateStr + ' ' + timeStr) : dateStr;
+                        break;
+                    }
+                }
+
+                const skipHeaderRegex = /(tax\s*id|เลขประจำตัว|ผู้เสียภาษี|ใบเสร็จ|ใบกำกับภาษี|อย่างย่อ|receipt|tax\s*invoice|\bpos\b|cashier|พนักงาน|staff|table|โต๊ะ|\btel\.?\b|โทร\.?|fax|www\.|https?:|\bdate\b|วันที่|\btime\b|เวลา|bill\s*no|inv\.?|เลขที่|queue|คิว|guest|ลูกค้า|\bpax\b|welcome|ขอบคุณ|thank\s*you)/i;
+                const priceLineRegex = /(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\b\d{1,5})\s*(?:บาท|฿|THB)?$/i;
+
+                let restaurantName = '';
+                for (let j = 0; j < Math.min(lines.length, 6); j++) {
+                    const candidate = lines[j].replace(/^[-–•*.:]+|[-–•*.:]+$/g, '').trim();
+                    if (candidate.length < 2) continue;
+                    if (priceLineRegex.test(candidate)) {
+                        // Stop once itemized food lines with prices begin
+                        if (j > 0) break;
+                        continue;
+                    }
+                    if (candidate.length > 60) continue;
+                    if (datePattern.test(candidate)) continue;
+                    if (skipHeaderRegex.test(candidate)) continue;
+                    if (/^[\d\s\-/:.#+(),]+$/.test(candidate)) continue;
+                    restaurantName = candidate;
+                    break;
+                }
+
+                return {
+                    restaurantName: restaurantName,
+                    receiptDateTime: receiptDateTime
+                };
             }
 
             // --- Shared Line Parser (Used by both Tesseract OCR & Tab 3 iOS Live Text) ---
@@ -3598,10 +3858,11 @@
 
                 const parsed = [];
                 const ignoreRegex = /(รวมทั้งสิ้น|ยอดรวม|ยอดสุทธิ|รวมเงิน|เงินสด|เงินทอน|ส่วนลด|subtotal|grand\s*total|net\s*total|total|cash|change|balance|thank\s*you|ขอบคุณ|ใบเสร็จ|tax\s*id|เลขประจำตัว)/i;
+                const metaLineRegex = /(^\s*(?:วันที่|date|เวลา|time|tel\.?|โทร\.?|fax|table|โต๊ะ|queue|คิว|bill\s*no|เลขที่|cashier|พนักงาน)\b|\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b|\b\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\b|\d{1,2}\s*(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*\d{2,4})/i;
 
                 for (let i = 0; i < lines.length; i++) {
                     const line = lines[i];
-                    if (ignoreRegex.test(line)) continue;
+                    if (ignoreRegex.test(line) || metaLineRegex.test(line)) continue;
 
                     let namePart = '';
                     let qty = 1;
@@ -3622,6 +3883,7 @@
                     if (isNaN(price)) {
                         const priceMatch = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\b\d{1,5})\s*(?:บาท|฿|THB)?$/i);
                         if (!priceMatch) continue;
+                        if (priceMatch.index > 0 && /[:\/]/.test(line.charAt(priceMatch.index - 1))) continue;
 
                         price = parseFloat(priceMatch[1].replace(/,/g, ''));
                         if (isNaN(price) || price <= 0 || price > 100000) continue;
@@ -3669,7 +3931,9 @@
                 }
 
                 const extracted = parseReceiptLinesToItems(text);
+                const meta = extractReceiptMetadataFromText(text);
                 if (extracted.length > 0) {
+                    applyBillMetadata(meta);
                     items = extracted.map(function (it, idx) {
                         return {
                             id: idx + 1,
@@ -3744,18 +4008,27 @@
 
                     // Step 2: Execute strictly the selected OCR engine
                     let extractedItems = [];
+                    let extractedMeta = null;
                     if (activeTabAtStart === 'gemini') {
                         loadingTitle.textContent = '2/3 กำลังส่งให้ ' + activeProvider.name + ' อ่านบิล...';
-                        loadingSub.textContent = 'วิเคราะห์ชื่อเมนู จำนวน และราคาตามภาษาต้นฉบับ';
+                        loadingSub.textContent = 'วิเคราะห์ชื่อร้าน วันที่ เมนู และราคาตามภาษาต้นฉบับ';
                         setScanStatus('info', '2/3 กำลังส่งรูปภาพให้ ' + activeProvider.name + ' อ่านรายการ...');
-                        extractedItems = await callSelectedAiVision(prepared.base64, prepared.mimeType, apiKey, activeProvider.id);
+                        const aiResult = await callSelectedAiVision(prepared.base64, prepared.mimeType, apiKey, activeProvider.id);
+                        extractedItems = Array.isArray(aiResult) ? aiResult : (aiResult && Array.isArray(aiResult.items) ? aiResult.items : []);
+                        extractedMeta = Array.isArray(aiResult) ? null : aiResult;
                     } else {
                         loadingTitle.textContent = '2/3 กำลังสแกนฟรีในเครื่อง (Tesseract)...';
                         loadingSub.textContent = 'โหลด Blob Worker และอ่านตัวอักษรภาษาไทย+อังกฤษ';
                         setScanStatus('info', '2/3 กำลังประมวลผล Tesseract OCR ในเบราว์เซอร์...');
                         tessWrap.classList.remove('hidden');
                         updateTesseractProgress(5);
-                        extractedItems = await runTesseractOCR(prepared.dataUrl);
+                        const tessResult = await runTesseractOCR(prepared.dataUrl);
+                        extractedItems = Array.isArray(tessResult) ? tessResult : (tessResult && Array.isArray(tessResult.items) ? tessResult.items : []);
+                        extractedMeta = Array.isArray(tessResult) ? null : tessResult;
+                    }
+
+                    if (extractedMeta) {
+                        applyBillMetadata(extractedMeta);
                     }
 
                     // Step 3: Populate bill items
@@ -4413,6 +4686,7 @@
                         '</div>'
                     );
                 }).join('');
+                updateSummaryTextPreview();
             }
 
             function renderAll() {
@@ -4491,20 +4765,33 @@
                 const allocatedTotal = summary.allocatedTotal;
                 const personTotals = summary.personTotals;
 
-                let text = '🧾 สรุปยอดหารค่าอาหาร (' + people.length + ' คน)\n';
+                function fmtBold(str) {
+                    return summaryBoldEnabled ? ('*' + str + '*') : str;
+                }
+
+                const restName = (billRestaurantName || '').trim();
+                const dtText = getEffectiveBillDateTime();
+
+                let text = '🧾 ' + fmtBold('สรุปยอดหารค่าอาหาร') + ' (' + people.length + ' คน)\n';
+                if (restName) {
+                    text += '🏪 ร้าน: ' + restName + '\n';
+                }
+                text += '📅 ' + dtText + '\n';
+
                 if (discountAmount > 0 || serviceChargeAmount > 0 || vatAmount > 0) {
                     text += 'ยอดอาหาร: ' + formatMoney(subtotal) + ' บาท\n';
                     if (discountAmount > 0) text += 'ส่วนลด: -' + formatMoney(discountAmount) + ' บาท\n';
                     if (serviceChargeAmount > 0) text += 'Service Charge (' + summary.scPct + '%): +' + formatMoney(serviceChargeAmount) + ' บาท\n';
                     if (vatAmount > 0) text += 'VAT (' + summary.vatPct + '%): +' + formatMoney(vatAmount) + ' บาท\n';
-                    text += 'ยอดสุทธิทั้งบิล: ' + formatMoney(grandTotal) + ' บาท\n';
+                    text += '💰 ยอดสุทธิทั้งบิล: ' + fmtBold(formatMoney(grandTotal) + ' บาท') + '\n';
                 } else {
-                    text += 'ยอดรวมทั้งบิล: ' + formatMoney(grandTotal) + ' บาท\n';
+                    text += '💰 ยอดรวมทั้งบิล: ' + fmtBold(formatMoney(grandTotal) + ' บาท') + '\n';
                 }
-                text += '━━━━━━━━━━━━━━━\n';
+                text += '━━━━━━━━━━━━━━━\n\n';
 
                 personTotals.forEach(function (p, idx) {
-                    text += '👤 ' + p.name + ' — ' + formatMoney(p.total) + ' บาท\n';
+                    const animal = ANIMAL_EMOJIS[idx % ANIMAL_EMOJIS.length];
+                    text += animal + ' ' + fmtBold(p.name) + ' — ' + fmtBold(formatMoney(p.total) + ' บาท') + '\n';
                     if (p.breakdown.length > 0) {
                         p.breakdown.forEach(function (b) {
                             text += '  • ' + b.name + ' (' + formatMoney(b.splitPrice) + ')\n';
@@ -4519,8 +4806,8 @@
                 });
 
                 if (grandTotal - allocatedTotal > 0.01) {
-                    text += '━━━━━━━━━━━━━━━\n';
-                    text += '⚠️ ยอดที่ยังไม่ถูกจัดสรร: ' + formatMoney(grandTotal - allocatedTotal) + ' บาท\n';
+                    text += '\n━━━━━━━━━━━━━━━\n';
+                    text += '⚠️ ยอดที่ยังไม่ถูกจัดสรร: ' + fmtBold(formatMoney(grandTotal - allocatedTotal) + ' บาท') + '\n';
                 }
 
                 const ppEl = document.getElementById('promptpay-id-input');
@@ -4528,12 +4815,12 @@
                 const payNoteEl = document.getElementById('payment-note-input');
                 const payNote = payNoteEl ? payNoteEl.value.trim() : '';
                 if (ppId || payNote) {
-                    text += '━━━━━━━━━━━━━━━\n';
+                    text += '\n━━━━━━━━━━━━━━━\n';
                     if (ppId) text += '📱 พร้อมเพย์: ' + ppId + '\n';
                     if (payNote) text += '💳 ช่องทางโอนเงิน: ' + payNote + '\n';
                 }
 
-                return text;
+                return text.trimEnd();
             }
 
             function fallbackCopyText(text) {
@@ -5206,12 +5493,14 @@
                     }, { once: true });
                 }
 
+                const restTitle = (billRestaurantName || '').trim() || 'สรุปยอดหารค่าอาหาร';
+                const receiptSub = getEffectiveBillDateTime() + ' • ' + people.length + ' คน';
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '700 16.5px ' + fontStack;
-                ctx.fillText('สรุปยอดหารค่าอาหาร', 66, 44);
+                ctx.fillText(fitCanvasText(ctx, restTitle, w - 224), 66, 44);
                 ctx.font = '500 12px ' + fontStack;
                 ctx.fillStyle = '#a1a1aa';
-                ctx.fillText('Smart Bill Splitter • ' + people.length + ' คน • ' + items.length + ' รายการ', 66, 65);
+                ctx.fillText(fitCanvasText(ctx, receiptSub, w - 224), 66, 65);
 
                 // Right-Aligned Frosted Total Pill
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
@@ -5552,6 +5841,35 @@
                         case 'toggle-vat':
                             toggleVat();
                             break;
+                        case 'fill-now-datetime':
+                            billDateTime = formatThaiDateTimeNow();
+                            {
+                                const dtInput = document.getElementById('bill-datetime-input');
+                                if (dtInput) dtInput.value = billDateTime;
+                            }
+                            updateSummaryTextPreview();
+                            showToast('ใส่วันและเวลาปัจจุบันแล้ว', 'ok');
+                            break;
+                        case 'toggle-summary-bold':
+                            summaryBoldEnabled = !summaryBoldEnabled;
+                            safeStorage.setItem(STORAGE_KEY_SUMMARY_BOLD, summaryBoldEnabled ? '1' : '0');
+                            syncBoldToggleUi();
+                            updateSummaryTextPreview();
+                            break;
+                        case 'toggle-summary-preview':
+                            isSummaryPreviewOpen = !isSummaryPreviewOpen;
+                            {
+                                const previewEl = document.getElementById('summary-text-preview');
+                                const toggleBtn = document.getElementById('btn-toggle-text-preview');
+                                if (previewEl) previewEl.classList.toggle('hidden', !isSummaryPreviewOpen);
+                                if (toggleBtn) {
+                                    const labelEl = toggleBtn.querySelector('span');
+                                    if (labelEl) labelEl.textContent = isSummaryPreviewOpen ? 'ซ่อนตัวอย่างข้อความ' : 'ดูตัวอย่างข้อความ';
+                                    toggleBtn.setAttribute('aria-expanded', isSummaryPreviewOpen ? 'true' : 'false');
+                                }
+                            }
+                            updateSummaryTextPreview();
+                            break;
                         case 'copy-summary':
                             copySummaryToClipboard();
                             break;
@@ -5580,6 +5898,12 @@
                     if (e.target && e.target.hasAttribute('data-person-name-id')) {
                         const pid = parseInt(e.target.getAttribute('data-person-name-id'), 10);
                         updatePersonName(pid, e.target.value);
+                    } else if (e.target && e.target.id === 'bill-restaurant-input') {
+                        billRestaurantName = e.target.value;
+                        updateSummaryTextPreview();
+                    } else if (e.target && e.target.id === 'bill-datetime-input') {
+                        billDateTime = e.target.value;
+                        updateSummaryTextPreview();
                     } else if (e.target && e.target.id === 'discount-value-input') {
                         discountValue = Math.max(0, parseFloat(e.target.value) || 0);
                         renderSummary();
@@ -5591,6 +5915,7 @@
                         if (vatEnabled) renderSummary();
                     } else if (e.target && e.target.id === 'promptpay-id-input') {
                         safeStorage.setItem(STORAGE_KEY_PROMPTPAY, e.target.value);
+                        updateSummaryTextPreview();
                     } else if (e.target && e.target.id === 'gemini-api-key-input') {
                         const detected = detectProviderFromKey(e.target.value.trim());
                         if (detected && detected !== currentAiProvider) {
@@ -5598,6 +5923,7 @@
                         }
                     } else if (e.target && e.target.id === 'payment-note-input') {
                         safeStorage.setItem(STORAGE_KEY_PAY, e.target.value);
+                        updateSummaryTextPreview();
                     }
                 } catch (err) {
                     console.error(err);
