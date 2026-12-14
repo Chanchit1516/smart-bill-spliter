@@ -4805,50 +4805,27 @@
                 }
                 text += divider + '\n\n';
 
-                // Check if all people share the exact same items & amounts (avoid repeating identical long lists)
-                let isAllEqualSplit = false;
-                if (personTotals.length > 1 && personTotals[0].breakdown.length > 1) {
-                    const sig0 = personTotals[0].breakdown.map(function (b) {
-                        return cleanSummaryItemName(b.name) + ':' + formatMoney(b.splitPrice);
-                    }).join('|') + '||' + formatMoney(personTotals[0].total);
-                    isAllEqualSplit = personTotals.every(function (p) {
-                        const sig = p.breakdown.map(function (b) {
-                            return cleanSummaryItemName(b.name) + ':' + formatMoney(b.splitPrice);
-                        }).join('|') + '||' + formatMoney(p.total);
-                        return sig === sig0;
-                    });
-                }
-
-                if (isAllEqualSplit) {
-                    personTotals.forEach(function (p, idx) {
-                        const animal = ANIMAL_EMOJIS[idx % ANIMAL_EMOJIS.length];
-                        text += animal + ' ' + fmtBold(p.name) + ' — ' + fmtBold(formatMoney(p.total) + ' บาท') + '\n';
-                    });
-                    const firstPerson = personTotals[0];
-                    text += '\n📋 รายการที่หารร่วมกัน (' + firstPerson.breakdown.length + ' รายการ)\n';
-                    firstPerson.breakdown.forEach(function (b) {
-                        text += '  • ' + cleanSummaryItemName(b.name) + ' (' + formatMoney(b.splitPrice) + ')\n';
-                    });
-                    if (firstPerson.discount > 0) text += '  • ส่วนลด (-' + formatMoney(firstPerson.discount) + ')\n';
-                    if (firstPerson.serviceCharge > 0) text += '  • Service Charge (+' + formatMoney(firstPerson.serviceCharge) + ')\n';
-                    if (firstPerson.vat > 0) text += '  • VAT (+' + formatMoney(firstPerson.vat) + ')\n';
-                } else {
-                    personTotals.forEach(function (p, idx) {
-                        const animal = ANIMAL_EMOJIS[idx % ANIMAL_EMOJIS.length];
-                        text += animal + ' ' + fmtBold(p.name) + ' — ' + fmtBold(formatMoney(p.total) + ' บาท') + '\n';
-                        if (p.breakdown.length > 0) {
-                            p.breakdown.forEach(function (b) {
-                                text += '  • ' + cleanSummaryItemName(b.name) + ' (' + formatMoney(b.splitPrice) + ')\n';
-                            });
-                            if (p.discount > 0) text += '  • ส่วนลด (-' + formatMoney(p.discount) + ')\n';
-                            if (p.serviceCharge > 0) text += '  • Service Charge (+' + formatMoney(p.serviceCharge) + ')\n';
-                            if (p.vat > 0) text += '  • VAT (+' + formatMoney(p.vat) + ')\n';
-                        } else {
-                            text += '  • (ไม่มีรายการ)\n';
-                        }
-                        if (idx < personTotals.length - 1) text += '\n';
-                    });
-                }
+                personTotals.forEach(function (p, idx) {
+                    const animal = ANIMAL_EMOJIS[idx % ANIMAL_EMOJIS.length];
+                    text += animal + ' ' + fmtBold(p.name) + ' — ' + fmtBold(formatMoney(p.total) + ' บาท') + '\n';
+                    if (p.breakdown.length > 0) {
+                        p.breakdown.forEach(function (b) {
+                            let shareTag = '';
+                            if (b.totalShares && b.totalShares > b.sharedCount) {
+                                shareTag = ' (' + b.share + '/' + b.totalShares + ' ส่วน)';
+                            } else if (b.sharedCount > 1) {
+                                shareTag = ' (หาร ' + b.sharedCount + ')';
+                            }
+                            text += '  • ' + cleanSummaryItemName(b.name) + ' — ' + formatMoney(b.splitPrice) + ' บาท' + shareTag + '\n';
+                        });
+                        if (p.discount > 0) text += '  • ส่วนลด — -' + formatMoney(p.discount) + ' บาท\n';
+                        if (p.serviceCharge > 0) text += '  • Service Charge — +' + formatMoney(p.serviceCharge) + ' บาท\n';
+                        if (p.vat > 0) text += '  • VAT — +' + formatMoney(p.vat) + ' บาท\n';
+                    } else {
+                        text += '  • (ไม่มีรายการ)\n';
+                    }
+                    if (idx < personTotals.length - 1) text += '\n';
+                });
 
                 if (grandTotal - allocatedTotal > 0.01) {
                     text += '\n' + divider + '\n';
