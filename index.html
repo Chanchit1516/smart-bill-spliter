@@ -3825,27 +3825,13 @@
                     const img = new Image();
                     img.onload = function () {
                         try {
-                            const srcW = img.naturalWidth || img.width;
-                            const srcH = img.naturalHeight || img.height;
-                            if (!srcW || !srcH) {
+                            const w = img.naturalWidth || img.width;
+                            const h = img.naturalHeight || img.height;
+                            if (!w || !h) {
                                 resolve(imageDataUrl);
                                 return;
                             }
-
-                            const MAX_PIXELS = 5000000;
-                            let scale = 1;
-                            if (srcW < 1200) {
-                                scale = Math.min(2.0, 1400 / srcW);
-                                if ((srcW * scale) * (srcH * scale) > MAX_PIXELS) {
-                                    scale = Math.sqrt(MAX_PIXELS / (srcW * srcH));
-                                }
-                            } else if ((srcW * srcH) > MAX_PIXELS) {
-                                scale = Math.sqrt(MAX_PIXELS / (srcW * srcH));
-                            }
-
-                            const w = Math.max(1, Math.round(srcW * scale));
-                            const h = Math.max(1, Math.round(srcH * scale));
-                            const pad = 32;
+                            const pad = 24;
                             const canvas = document.createElement('canvas');
                             canvas.width = w + pad * 2;
                             canvas.height = h + pad * 2;
@@ -3854,304 +3840,23 @@
                                 resolve(imageDataUrl);
                                 return;
                             }
-
                             ctx.fillStyle = '#ffffff';
                             ctx.fillRect(0, 0, canvas.width, canvas.height);
-                            ctx.imageSmoothingEnabled = true;
-                            ctx.imageSmoothingQuality = 'high';
                             ctx.drawImage(img, pad, pad, w, h);
 
-                            // Read only the inner receipt area (white margin stays pure white)
-                            const imgData = ctx.getImageData(pad, pad, w, h);
+                            // Convert to clean high-contrast grayscale PNG with white margin to sharpen Thai vowels/tone marks
+                            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                             const d = imgData.data;
-                            const totalPixels = w * h;
-                            const gray = new Uint8Array(totalPixels);
-                            for (let p = 0; p < totalPixels; p++) {
-                                const di = p * 4;
-                                gray[p] = Math.round(0.299 * d[di] + 0.587 * d[di + 1] + 0.114 * d[di + 2]);
+                            const contrast = 1.65;
+                            const brightness = 10;
+                            for (let i = 0; i < d.length; i += 4) {
+                                const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                                const enhanced = Math.max(0, Math.min(255, (gray - 128) * contrast + 128 + brightness));
+                                d[i] = enhanced;
+                                d[i + 1] = enhanced;
+                                d[i + 2] = enhanced;
                             }
-
-                            // Sample ~1024 pixels to detect dark-mode screenshots (light text on dark bg)
-                            const sampleStep = Math.max(1, Math.floor(totalPixels / 1024));
-                            const globalSamples = [];
-                            for (let p = 0; p < totalPixels; p += sampleStep) {
-                                globalSamples.push(gray[p]);
-                            }
-                            globalSamples.sort(function (a, b) { return a - b; });
-                            const gMed = globalSamples[Math.floor(globalSamples.length * 0.5)] || 0;
-                            const gP90 = globalSamples[Math.min(globalSamples.length - 1, Math.floor(globalSamples.length * 0.9))] || 0;
-                            if (gMed < 100 && gP90 > 160) {
-                                for (let p = 0; p < totalPixels; p++) {
-                                    gray[p] = 255 - gray[p];
-                                }
-                            }
-
-                            // Tile-based local background estimation (85th percentile per tile)
-                            const tileSize = Math.max(32, Math.min(64, Math.round(w / 28)));
-                            const gx = Math.ceil(w / tileSize);
-                            const gy = Math.ceil(h / tileSize);
-                            const tileCount = gx * gy;
-                            const tileBg = new Float32Array(tileCount);
-                            const tileSampleStep = Math.max(2, Math.floor(tileSize / 12));
-
-                            for (let ty = 0; ty < gy; ty++) {
-                                const yStart = ty * tileSize;
-                                const yEnd = Math.min(h, yStart + tileSize);
-                                for (let tx = 0; tx < gx; tx++) {
-                                    const xStart = tx * tileSize;
-                                    const xEnd = Math.min(w, xStart + tileSize);
-                                    const tSamples = [];
-                                    for (let y = yStart; y < yEnd; y += tileSampleStep) {
-                                        const rowOff = y * w;
-                                        for (let x = xStart; x < xEnd; x += tileSampleStep) {
-                                            tSamples.push(gray[rowOff + x]);
-                                        }
-                                    }
-                                    tSamples.sort(function (a, b) { return a - b; });
-                                    tileBg[ty * gx + tx] = tSamples.length
-                                        ? tSamples[Math.min(tSamples.length - 1, Math.floor(tSamples.length * 0.85))]
-                                        : 255;
-                                }
-                            }
-
-                            const sortedTileBg = Array.from(tileBg).sort(function (a, b) { return a - b; });
-                            const paperRef = sortedTileBg.length
-                                ? sortedTileBg[Math.min(sortedTileBg.length - 1, Math.floor(sortedTileBg.length * 0.75))]
-                                : 255;
-
-                            // Flood-fill outer border tiles darker than paper to clean dark tabletop edges
-                            const isOuterBg = new Uint8Array(tileCount);
-                            if (paperRef >= 140) {
-                                const outerThresh = paperRef * 0.62;
-                                const queue = [];
-                                for (let ty = 0; ty < gy; ty++) {
-                                    for (let tx = 0; tx < gx; tx++) {
-                                        if (tx === 0 || tx === gx - 1 || ty === 0 || ty === gy - 1) {
-                                            const idx = ty * gx + tx;
-                                            if (tileBg[idx] < outerThresh) {
-                                                isOuterBg[idx] = 1;
-                                                queue.push(idx);
-                                            }
-                                        }
-                                    }
-                                }
-                                let qHead = 0;
-                                const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-                                while (qHead < queue.length) {
-                                    const cur = queue[qHead++];
-                                    const cx = cur % gx;
-                                    const cy = Math.floor(cur / gx);
-                                    for (let k = 0; k < dirs.length; k++) {
-                                        const nx = cx + dirs[k][0];
-                                        const ny = cy + dirs[k][1];
-                                        if (nx >= 0 && nx < gx && ny >= 0 && ny < gy) {
-                                            const nIdx = ny * gx + nx;
-                                            if (!isOuterBg[nIdx] && tileBg[nIdx] < outerThresh) {
-                                                isOuterBg[nIdx] = 1;
-                                                queue.push(nIdx);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Flood-fill outer dark border pixels across straddling 1-tile boundaries
-                            const pixelMask = new Uint8Array(totalPixels);
-                            if (paperRef >= 140) {
-                                const outerPxThresh = paperRef * 0.66;
-                                const activeBorderTile = new Uint8Array(tileCount);
-                                let hasBorderSeed = false;
-
-                                for (let ty = 0; ty < gy; ty++) {
-                                    for (let tx = 0; tx < gx; tx++) {
-                                        const idx = ty * gx + tx;
-                                        if (!isOuterBg[idx]) continue;
-                                        hasBorderSeed = true;
-                                        activeBorderTile[idx] = 1;
-                                        if (tx > 0) activeBorderTile[idx - 1] = 1;
-                                        if (tx + 1 < gx) activeBorderTile[idx + 1] = 1;
-                                        if (ty > 0) activeBorderTile[idx - gx] = 1;
-                                        if (ty + 1 < gy) activeBorderTile[idx + gx] = 1;
-                                    }
-                                }
-
-                                // Also check narrow dark perimeter strips along full image edges (>=75% dark edge pixels)
-                                const checkEdge = function (count, getPixel, getTileIdx) {
-                                    let darkCnt = 0;
-                                    for (let k = 0; k < count; k++) {
-                                        if (gray[getPixel(k)] < outerPxThresh) darkCnt++;
-                                    }
-                                    if (count > 0 && (darkCnt / count) >= 0.75) {
-                                        hasBorderSeed = true;
-                                        for (let k = 0; k < count; k++) {
-                                            activeBorderTile[getTileIdx(k)] = 1;
-                                        }
-                                    }
-                                };
-                                checkEdge(w, function (x) { return x; }, function (x) { return Math.min(gx - 1, Math.floor(x / tileSize)); });
-                                checkEdge(w, function (x) { return (h - 1) * w + x; }, function (x) { return (gy - 1) * gx + Math.min(gx - 1, Math.floor(x / tileSize)); });
-                                checkEdge(h, function (y) { return y * w; }, function (y) { return Math.min(gy - 1, Math.floor(y / tileSize)) * gx; });
-                                checkEdge(h, function (y) { return y * w + (w - 1); }, function (y) { return Math.min(gy - 1, Math.floor(y / tileSize)) * gx + (gx - 1); });
-
-                                if (hasBorderSeed) {
-                                    const pxQueue = new Int32Array(totalPixels);
-                                    let pxHead = 0;
-                                    let pxTail = 0;
-                                    const seedPixel = function (p, enqueue) {
-                                        if (!pixelMask[p] && gray[p] < outerPxThresh) {
-                                            pixelMask[p] = 1;
-                                            if (enqueue) pxQueue[pxTail++] = p;
-                                        }
-                                    };
-
-                                    for (let ty = 0; ty < gy; ty++) {
-                                        const y0 = ty * tileSize;
-                                        const y1 = Math.min(h, y0 + tileSize);
-                                        for (let tx = 0; tx < gx; tx++) {
-                                            const idx = ty * gx + tx;
-                                            if (!isOuterBg[idx]) continue;
-                                            for (let y = y0; y < y1; y++) {
-                                                const rowOff = y * w;
-                                                const x0 = tx * tileSize;
-                                                const x1 = Math.min(w, x0 + tileSize);
-                                                const onVertEdge = (y === y0 || y === y1 - 1);
-                                                for (let x = x0; x < x1; x++) {
-                                                    seedPixel(rowOff + x, onVertEdge || x === x0 || x === x1 - 1);
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    for (let x = 0; x < w; x++) {
-                                        if (activeBorderTile[Math.min(gx - 1, Math.floor(x / tileSize))]) seedPixel(x, true);
-                                        if (activeBorderTile[(gy - 1) * gx + Math.min(gx - 1, Math.floor(x / tileSize))]) seedPixel((h - 1) * w + x, true);
-                                    }
-                                    for (let y = 0; y < h; y++) {
-                                        const rTile = Math.min(gy - 1, Math.floor(y / tileSize)) * gx;
-                                        if (activeBorderTile[rTile]) seedPixel(y * w, true);
-                                        if (activeBorderTile[rTile + gx - 1]) seedPixel(y * w + (w - 1), true);
-                                    }
-
-                                    while (pxHead < pxTail) {
-                                        const p = pxQueue[pxHead++];
-                                        const x = p % w;
-                                        const y = (p - x) / w;
-                                        const rowTile = Math.min(gy - 1, Math.floor(y / tileSize)) * gx;
-
-                                        if (x > 0) {
-                                            const np = p - 1;
-                                            if (!pixelMask[np] && gray[np] < outerPxThresh && activeBorderTile[rowTile + Math.min(gx - 1, Math.floor((x - 1) / tileSize))]) {
-                                                pixelMask[np] = 1;
-                                                pxQueue[pxTail++] = np;
-                                            }
-                                        }
-                                        if (x + 1 < w) {
-                                            const np = p + 1;
-                                            if (!pixelMask[np] && gray[np] < outerPxThresh && activeBorderTile[rowTile + Math.min(gx - 1, Math.floor((x + 1) / tileSize))]) {
-                                                pixelMask[np] = 1;
-                                                pxQueue[pxTail++] = np;
-                                            }
-                                        }
-                                        if (y > 0) {
-                                            const np = p - w;
-                                            const nRowTile = Math.min(gy - 1, Math.floor((y - 1) / tileSize)) * gx;
-                                            if (!pixelMask[np] && gray[np] < outerPxThresh && activeBorderTile[nRowTile + Math.min(gx - 1, Math.floor(x / tileSize))]) {
-                                                pixelMask[np] = 1;
-                                                pxQueue[pxTail++] = np;
-                                            }
-                                        }
-                                        if (y + 1 < h) {
-                                            const np = p + w;
-                                            const nRowTile = Math.min(gy - 1, Math.floor((y + 1) / tileSize)) * gx;
-                                            if (!pixelMask[np] && gray[np] < outerPxThresh && activeBorderTile[nRowTile + Math.min(gx - 1, Math.floor(x / tileSize))]) {
-                                                pixelMask[np] = 1;
-                                                pxQueue[pxTail++] = np;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            // 3x3 smooth across non-outer tiles
-                            const smoothBg = new Float32Array(tileCount);
-                            for (let ty = 0; ty < gy; ty++) {
-                                for (let tx = 0; tx < gx; tx++) {
-                                    const idx = ty * gx + tx;
-                                    if (isOuterBg[idx]) {
-                                        smoothBg[idx] = paperRef;
-                                        continue;
-                                    }
-                                    let sum = 0;
-                                    let cnt = 0;
-                                    for (let dy = -1; dy <= 1; dy++) {
-                                        const ny = ty + dy;
-                                        if (ny < 0 || ny >= gy) continue;
-                                        for (let dx = -1; dx <= 1; dx++) {
-                                            const nx = tx + dx;
-                                            if (nx < 0 || nx >= gx) continue;
-                                            const nIdx = ny * gx + nx;
-                                            if (!isOuterBg[nIdx]) {
-                                                sum += tileBg[nIdx];
-                                                cnt++;
-                                            }
-                                        }
-                                    }
-                                    smoothBg[idx] = cnt > 0 ? (sum / cnt) : tileBg[idx];
-                                }
-                            }
-
-                            // Bilinear illumination normalization + anti-aliased LSTM grayscale curve
-                            const minEffBg = paperRef * 0.55;
-                            for (let y = 0; y < h; y++) {
-                                const fy = (y + 0.5) / tileSize - 0.5;
-                                const ty0 = Math.max(0, Math.min(gy - 1, Math.floor(fy)));
-                                const ty1 = Math.min(gy - 1, ty0 + 1);
-                                const wy = Math.max(0, Math.min(1, fy - ty0));
-                                const rowOffset = y * w;
-                                const row0 = ty0 * gx;
-                                const row1 = ty1 * gx;
-
-                                for (let x = 0; x < w; x++) {
-                                    const p = rowOffset + x;
-                                    const di = p * 4;
-                                    const gv = gray[p];
-                                    let out;
-
-                                    if (pixelMask[p] === 1) {
-                                        out = 255;
-                                    } else {
-                                        const fx = (x + 0.5) / tileSize - 0.5;
-                                        const tx0 = Math.max(0, Math.min(gx - 1, Math.floor(fx)));
-                                        const tx1 = Math.min(gx - 1, tx0 + 1);
-                                        const wx = Math.max(0, Math.min(1, fx - tx0));
-                                        const v00 = smoothBg[row0 + tx0];
-                                        const v10 = smoothBg[row0 + tx1];
-                                        const v01 = smoothBg[row1 + tx0];
-                                        const v11 = smoothBg[row1 + tx1];
-                                        const top = v00 + (v10 - v00) * wx;
-                                        const bot = v01 + (v11 - v01) * wx;
-                                        const localBg = top + (bot - top) * wy;
-                                        const effBg = Math.max(40, Math.max(localBg, minEffBg));
-                                        const norm = (gv / effBg) * 255;
-
-                                        if (norm >= 218) {
-                                            out = 255;
-                                        } else if (norm <= 85) {
-                                            out = Math.max(0, Math.round(norm * 0.45));
-                                        } else {
-                                            const t = (norm - 85) / 133;
-                                            out = Math.round(38 + Math.pow(t, 1.25) * 217);
-                                        }
-                                    }
-
-                                    d[di] = out;
-                                    d[di + 1] = out;
-                                    d[di + 2] = out;
-                                    d[di + 3] = 255;
-                                }
-                            }
-
-                            ctx.putImageData(imgData, pad, pad);
+                            ctx.putImageData(imgData, 0, 0);
                             resolve(canvas.toDataURL('image/png'));
                         } catch (e) {
                             resolve(imageDataUrl);
@@ -4162,150 +3867,6 @@
                     };
                     img.src = imageDataUrl;
                 });
-            }
-
-            function reconstructTesseractReceiptLines(resultData) {
-                if (!resultData || !Array.isArray(resultData.lines) || resultData.lines.length === 0) {
-                    return (resultData && resultData.text) ? String(resultData.text) : '';
-                }
-
-                const noiseWordRegex = /^[|│\[\]{}()'"`.,:;!~_\\/\-•–*+=<>?^]+$/;
-                const records = [];
-
-                for (let i = 0; i < resultData.lines.length; i++) {
-                    const line = resultData.lines[i];
-                    const rawLineText = (line && typeof line.text === 'string') ? line.text.trim() : '';
-                    if (!rawLineText) continue;
-
-                    if (typeof line.confidence === 'number' && line.confidence < 22 && !/\d[.,]\d{2}/.test(rawLineText)) {
-                        continue;
-                    }
-
-                    let text = rawLineText;
-                    let box = null;
-
-                    if (Array.isArray(line.words) && line.words.length > 0) {
-                        const keptWords = [];
-                        for (let wIdx = 0; wIdx < line.words.length; wIdx++) {
-                            const word = line.words[wIdx];
-                            const wt = (word && typeof word.text === 'string') ? word.text.trim() : '';
-                            if (!wt) continue;
-                            if (typeof word.confidence === 'number' && word.confidence < 28 && noiseWordRegex.test(wt)) {
-                                continue;
-                            }
-                            keptWords.push(word);
-                        }
-                        if (keptWords.length === 0) continue;
-
-                        let charWidthSum = 0;
-                        let charCountSum = 0;
-                        for (let wIdx = 0; wIdx < keptWords.length; wIdx++) {
-                            const wb = keptWords[wIdx].bbox;
-                            const wt = keptWords[wIdx].text.trim();
-                            if (wb && typeof wb.x0 === 'number' && typeof wb.x1 === 'number' && wb.x1 > wb.x0 && wt.length > 0) {
-                                charWidthSum += (wb.x1 - wb.x0);
-                                charCountSum += wt.length;
-                            }
-                        }
-                        const avgCharWidth = charCountSum > 0
-                            ? Math.max(4, Math.min(28, charWidthSum / charCountSum))
-                            : 10;
-
-                        let joined = '';
-                        let minX0 = Infinity;
-                        let minY0 = Infinity;
-                        let maxX1 = -Infinity;
-                        let maxY1 = -Infinity;
-
-                        for (let wIdx = 0; wIdx < keptWords.length; wIdx++) {
-                            const cur = keptWords[wIdx];
-                            const curText = cur.text.trim();
-                            const cb = cur.bbox;
-                            if (cb && typeof cb.x0 === 'number' && typeof cb.y0 === 'number' && typeof cb.x1 === 'number' && typeof cb.y1 === 'number') {
-                                if (cb.x0 < minX0) minX0 = cb.x0;
-                                if (cb.y0 < minY0) minY0 = cb.y0;
-                                if (cb.x1 > maxX1) maxX1 = cb.x1;
-                                if (cb.y1 > maxY1) maxY1 = cb.y1;
-                            }
-                            if (wIdx === 0) {
-                                joined = curText;
-                            } else {
-                                const prev = keptWords[wIdx - 1];
-                                const pb = prev.bbox;
-                                if (pb && cb && typeof pb.x1 === 'number' && typeof cb.x0 === 'number') {
-                                    const gap = cb.x0 - pb.x1;
-                                    joined += (gap > avgCharWidth * 2.2) ? ('   ' + curText) : (' ' + curText);
-                                } else {
-                                    joined += ' ' + curText;
-                                }
-                            }
-                        }
-                        text = joined.trim();
-                        if (minX0 < Infinity && minY0 < Infinity && maxX1 > -Infinity && maxY1 > -Infinity) {
-                            box = { x0: minX0, y0: minY0, x1: maxX1, y1: maxY1 };
-                        }
-                    }
-
-                    if (!box && line.bbox && typeof line.bbox.x0 === 'number' && typeof line.bbox.y0 === 'number' && typeof line.bbox.x1 === 'number' && typeof line.bbox.y1 === 'number') {
-                        box = line.bbox;
-                    }
-                    if (!box) {
-                        box = { x0: 0, y0: i * 24, x1: 100, y1: i * 24 + 16 };
-                    }
-
-                    records.push({
-                        text: text,
-                        x0: box.x0,
-                        y0: box.y0,
-                        x1: box.x1,
-                        y1: box.y1,
-                        cy: (box.y0 + box.y1) / 2,
-                        h: Math.max(8, box.y1 - box.y0),
-                        origIdx: i
-                    });
-                }
-
-                if (records.length === 0) {
-                    return (resultData && resultData.text) ? String(resultData.text) : '';
-                }
-
-                records.sort(function (a, b) {
-                    if (a.cy !== b.cy) return a.cy - b.cy;
-                    return a.origIdx - b.origIdx;
-                });
-
-                const rows = [];
-                for (let i = 0; i < records.length; i++) {
-                    const rec = records[i];
-                    let merged = false;
-                    if (rows.length > 0) {
-                        const curRow = rows[rows.length - 1];
-                        const vertTol = Math.min(curRow.h, rec.h) * 0.55;
-                        const nonOverlapping = curRow.pieces.every(function (p) {
-                            return rec.x0 >= p.x1 - 6 || p.x0 >= rec.x1 - 6;
-                        });
-                        if (Math.abs(curRow.cy - rec.cy) <= vertTol && nonOverlapping) {
-                            curRow.pieces.push(rec);
-                            curRow.cy = curRow.pieces.reduce(function (s, p) { return s + p.cy; }, 0) / curRow.pieces.length;
-                            curRow.h = Math.min(curRow.h, rec.h);
-                            merged = true;
-                        }
-                    }
-                    if (!merged) {
-                        rows.push({
-                            cy: rec.cy,
-                            h: rec.h,
-                            pieces: [rec]
-                        });
-                    }
-                }
-
-                const outLines = rows.map(function (row) {
-                    row.pieces.sort(function (a, b) { return a.x0 - b.x0; });
-                    return row.pieces.map(function (p) { return p.text; }).join('   ');
-                }).filter(Boolean);
-
-                return outLines.length > 0 ? outLines.join('\n') : ((resultData && resultData.text) ? String(resultData.text) : '');
             }
 
             async function runTesseractOCR(imageDataUrl) {
@@ -4350,9 +3911,9 @@
                     });
                     const result = await worker.recognize(ocrImageUrl);
                     updateTesseractProgress(100);
-                    const reconstructedText = reconstructTesseractReceiptLines(result && result.data);
+                    const rawText = (result && result.data && result.data.text) ? result.data.text : '';
                     return {
-                        items: parseReceiptLinesToItems(reconstructedText, { ocrMode: 'tesseract' })
+                        items: parseReceiptLinesToItems(rawText)
                     };
                 } finally {
                     await worker.terminate().catch(function () {});
@@ -4418,288 +3979,77 @@
                 };
             }
 
-            // --- Shared Receipt Menu Helpers & Line Parser (Used by Tesseract OCR & Tab 3 iOS Live Text) ---
-            function normalizeOcrPriceTail(rawLine) {
-                let s = String(rawLine || '').trim();
-                s = s.replace(/\s*[|│\]}]+$/g, '').trim();
-                s = s.replace(/(\d{1,3})[.,](\d{3})[.,]\s*(\d{2})(\s*(?:บาท|฿|THB|B|\.-|[VNTAE*])?)$/i, '$1,$2.$3$4');
-                s = s.replace(/(\d{1,4})[.,]\s+(\d{2})(\s*(?:บาท|฿|THB|B|\.-|[VNTAE*])?)$/i, '$1.$2$3');
-                s = s.replace(/(\d{1,4}),(\d{2})(\s*(?:บาท|฿|THB|B|\.-|[VNTAE*])?)$/i, '$1.$2$3');
-                return s.trim();
-            }
-
-            function stripLeadingNoiseAndExtractQty(rawNamePart) {
-                let s = String(rawNamePart || '');
-                let qty = 1;
-
-                // Strip leading border/punctuation junk and unmatched leading ')'
-                while (s.length > 0) {
-                    const before = s;
-                    s = s.replace(/^[\s|│\[\]{}'"`.,:;!~_\\/\-•–*+=<>?^]+/, '');
-                    if (s.charAt(0) === ')') {
-                        s = s.slice(1).replace(/^\s+/, '');
-                    } else if (s.charAt(0) === '(') {
-                        const closeIdx = s.indexOf(')');
-                        if (closeIdx === -1 || closeIdx > 20) {
-                            s = s.slice(1).replace(/^\s+/, '');
-                        }
-                    }
-                    if (s === before) break;
-                }
-
-                // Strip left-margin OCR noise column before <qty> <menu> (keep spaces intact here)
-                const marginNoiseMatch = s.match(/^(.{1,24}?)\s{2,}(?:[xX*×]\s*(\d{1,2})|(\d{1,2})\s*[xX*×]?)\s+([ก-๙A-Za-z(].{1,})$/);
-                if (marginNoiseMatch) {
-                    const prefix = marginNoiseMatch[1].trim();
-                    const restName = marginNoiseMatch[4].trim();
-                    const prefixLetterCount = (prefix.match(/[ก-๙A-Za-z]/g) || []).length;
-                    const restLetterCount = (restName.match(/[ก-ฮA-Za-z]/g) || []).length;
-                    if (!/[ก-๙A-Za-z]{3,}/.test(prefix) && prefixLetterCount <= 3 && restLetterCount >= 3) {
-                        qty = parseInt(marginNoiseMatch[2] || marginNoiseMatch[3], 10) || 1;
-                        s = restName;
-                    }
-                }
-
-                // Strip optional leading list item index (e.g. "01. ", "#2 ")
-                s = s.replace(/^(?:#\d{1,3}|\d{1,2}[.)])\s+/, '');
-
-                // Extract standard leading qty if still default qty === 1 (e.g. "2 น้ำเปล่า", "2x น้ำเปล่า", "x2 น้ำเปล่า")
-                if (qty === 1) {
-                    const leadQtyMatch = s.match(/^(?:[xX*×]\s*(\d{1,2})|(\d{1,2})\s*[xX*×]?)\s+(.+)$/);
-                    if (leadQtyMatch) {
-                        qty = parseInt(leadQtyMatch[1] || leadQtyMatch[2], 10) || 1;
-                        s = leadQtyMatch[3].trim();
-                    } else {
-                        const trailQtyMatch = s.match(/^(.+?)\s+(?:[xX*×]\s*(\d{1,2})|(\d{1,2})\s*[xX*×])$/);
-                        if (trailQtyMatch) {
-                            s = trailQtyMatch[1].trim();
-                            qty = parseInt(trailQtyMatch[2] || trailQtyMatch[3], 10) || 1;
-                        }
-                    }
-                }
-
-                const cleanName = s
-                    .replace(/\s+/g, ' ')
-                    .replace(/^[|│\[\]{}'"`.,:;!~_\\/\-•–*+=<>?^]+\s*/g, '')
-                    .replace(/[-–•*.:]+$/g, '')
-                    .trim();
-
-                return {
-                    name: cleanName,
-                    qty: qty
-                };
-            }
-
-            function isLikelyGarbledOcrName(name, meta) {
-                const s = String(name || '').trim();
-                if (s.length < 2) return true;
-
-                const letterMatches = s.match(/[ก-ฮA-Za-z]/g);
-                if (!letterMatches || letterMatches.length < 2) return true;
-
-                if (/[\[\]{}|]/.test(s)) return true;
-                if (/^[่้๊๋ัิีึืุู็์ๆฯ]/.test(s)) return true;
-                if (/(?:[๐-๙][0-9A-Za-z]|[0-9A-Za-z][๐-๙])/.test(s)) return true;
-                if (/(?:^|\s|[^\d])0[ก-๙]|[ก-๙]0(?=[ก-๙]|$)/.test(s)) return true;
-                if (/[ก-๙]\d{2,}(?!\s*(?:มล|กรัม|กก|ชิ้น|ไม้|ขวด|แก้ว|ถ้วย|จาน|ชุด|คน|ลิตร|กิโล|นิ้ว|ซม|ออนซ์|บาท|ปี|%))[ก-๙]/.test(s)) {
-                    return true;
-                }
-
-                if (s.indexOf('%') !== -1) {
-                    const thaiConsonants = (s.match(/[ก-ฮ]/g) || []).length;
-                    if (/(?:vat|tax|service|sc|disc|ภาษี|บริการ|ลด)/i.test(s) || thaiConsonants < 3) {
-                        return true;
-                    }
-                }
-
-                const tokens = s.split(/\s+/);
-                const singleCharTokens = tokens.filter(function (t) { return t.length <= 1; }).length;
-                if (tokens.length >= 4 && singleCharTokens >= 3) return true;
-
-                const noSpace = s.replace(/\s+/g, '');
-                if (noSpace.length > 0) {
-                    const noiseChars = noSpace.match(/[!@#$^&_=\\<>?~:;'"`|[\]{}]/g);
-                    if (noiseChars && (noiseChars.length / noSpace.length) > 0.3) return true;
-                }
-
-                if (s.indexOf(':') !== -1 && meta && !meta.hasDecimal && meta.price <= 5) {
-                    return true;
-                }
-
-                return false;
-            }
-
-            function parseReceiptLinesToItems(rawText, options) {
-                const normLines = String(rawText || '')
+            // --- Shared Line Parser (Used by both Tesseract OCR & Tab 3 iOS Live Text) ---
+            function parseReceiptLinesToItems(rawText) {
+                const lines = String(rawText || '')
                     .split(/\r?\n/)
-                    .map(normalizeOcrPriceTail)
+                    .map(function (l) { return l.trim(); })
                     .filter(Boolean);
 
                 const parsed = [];
-                let lastParsedLineIndex = -2;
-
-                const hardFooterStopRegex = /(รวมทั้งสิ้น|ยอดสุทธิ|ยอดชำระ|ชำระเงิน|เงินสด|เงินทอน|พร้อมเพย์|\bgrand\s*total\b|\bnet\s*total\b|\bnet\s*amount\b|\bamount\s*due\b|\btotal\s*due\b|\bcash\b|\bchange\b|\bpaid\b|\bpromptpay\b|\bthank\s*you\b|ขอบคุณ)/i;
-                const ignoreRegex = /(ยอดรวม|รวมเงิน|รวมย่อย|รวมค่าอาหาร|ยอดก่อน|ก่อนภาษี|ส่วนลด|ค่าบริการ|เซอร์วิส|ภาษี|มูลค่าเพิ่ม|ปัดเศษ|จำนวนรายการ|รวมจำนวน|\bsub\s*-?\s*total\b|(?:^|\s)total(?:\s|$|:)|\bservice\s*charge\b|\bbefore\s*vat\b|\bvat\b|\bv\.a\.t\.?\b|\bdiscount\b|\brounding\b|\bbalance\b|\bcredit\b|\bdebit\b|\bvisa\b|\bmastercard\b|บัตรเครดิต|สมาชิก|\bmember\b|\bpoints?\b|แต้ม|คะแนน|ใบเสร็จ|ใบกำกับภาษี|อย่างย่อ|tax\s*id|เลขประจำตัว|ผู้เสียภาษี|\bpos\b|\breceipt\b|\binvoice\b)/i;
-                const addressLineRegex = /((?:^|\s)(?:ถนน|ถ\.|ซอย|ซ\.|แขวง|เขต|ตำบล|อำเภอ|จังหวัด|กรุงเทพ|กทม\.?|สาขา|บริษัท|บจก\.?|หจก\.?|จำกัด|มหาชน|อาคาร|ศูนย์การค้า|bangkok|branch|building|district|province|co\.?,?\s*ltd\.?)|\bชั้น\s*\d+|\bfloor\s*\d+|0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}|\b\d{10,13}\b)/i;
+                const ignoreRegex = /(รวมทั้งสิ้น|ยอดรวม|ยอดสุทธิ|รวมเงิน|เงินสด|เงินทอน|ส่วนลด|subtotal|grand\s*total|net\s*total|total|cash|change|balance|thank\s*you|ขอบคุณ|ใบเสร็จ|tax\s*id|เลขประจำตัว)/i;
                 const metaLineRegex = /(^\s*(?:วันที่|date|เวลา|time|tel\.?|โทร\.?|fax|table|โต๊ะ|queue|คิว|bill\s*no|เลขที่|cashier|พนักงาน)\b|\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b|\b\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\b|\d{1,2}\s*(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*\d{2,4})/i;
-                const orphanPriceRegex = /^(?:[฿B]\s*)?((?:\d{1,3}(?:,\d{3})+|\d{1,5})\.\d{2})\s*(?:บาท|฿|THB|B|\.-|[VNTAE*])?$/i;
 
-                function isNonMenuLine(txt) {
-                    return ignoreRegex.test(txt) || addressLineRegex.test(txt) || metaLineRegex.test(txt);
-                }
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    if (ignoreRegex.test(line) || metaLineRegex.test(line)) continue;
 
-                function tryParseLineWithPrice(lineStr) {
                     let namePart = '';
                     let qty = 1;
                     let price = NaN;
-                    let hasDecimal = false;
 
-                    // 1) Explicit unit-price multiplication at end of line: e.g. "น้ำเปล่า 2 x 10.00"
-                    const multMatch = lineStr.match(/(\d{1,2})\s*[xX*×@]\s*((?:\d{1,3}(?:,\d{3})+|\d{1,5})(?:\.\d{1,2})?)\s*(?:บาท|฿|THB|B|\.-|[VNTAE*])?$/i);
+                    // 1) Explicit unit-price multiplication at end of line: e.g. "น้ำเปล่า 2 x 10.00", "น้ำเปล่า 2*10.00", "โค้ก 3 @ 25"
+                    const multMatch = line.match(/(\d{1,2})\s*[xX*×@]\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:บาท|฿|THB)?$/i);
                     if (multMatch) {
-                        const badPrev = multMatch.index > 0 && /[:\/.\-\d]/.test(lineStr.charAt(multMatch.index - 1));
-                        if (!badPrev) {
-                            qty = parseInt(multMatch[1], 10) || 1;
-                            const unitPrice = parseFloat(multMatch[2].replace(/,/g, ''));
-                            if (!isNaN(unitPrice) && unitPrice > 0) {
-                                price = Math.round(qty * unitPrice * 100) / 100;
-                                hasDecimal = multMatch[2].indexOf('.') !== -1;
-                                namePart = lineStr.slice(0, multMatch.index);
-                            }
+                        qty = parseInt(multMatch[1], 10) || 1;
+                        const unitPrice = parseFloat(multMatch[2].replace(/,/g, ''));
+                        if (!isNaN(unitPrice) && unitPrice > 0) {
+                            price = Math.round(qty * unitPrice * 100) / 100;
+                            namePart = line.slice(0, multMatch.index).trim();
                         }
                     }
 
-                    // 2) Standard price at end (DO NOT multiply qty * price)
+                    // 2) Standard line with price at the end: e.g. "2 น้ำเปล่า 20.00" or "น้ำเปล่า x2 20.00"
                     if (isNaN(price)) {
-                        const decMatch = lineStr.match(/((?:\d{1,3}(?:,\d{3})+|\d{1,5})\.\d{2})(?:\s*(?:บาท|฿|THB|B|\.-|[VNTAE*]))?$/i);
-                        if (decMatch) {
-                            const prevChar = decMatch.index > 0 ? lineStr.charAt(decMatch.index - 1) : '';
-                            if (!prevChar || !/[:\/.,\-\d]/.test(prevChar)) {
-                                price = parseFloat(decMatch[1].replace(/,/g, ''));
-                                hasDecimal = true;
-                                namePart = lineStr.slice(0, decMatch.index);
+                        const priceMatch = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{2})|\b\d{1,5})\s*(?:บาท|฿|THB)?$/i);
+                        if (!priceMatch) continue;
+                        if (priceMatch.index > 0 && /[:\/]/.test(line.charAt(priceMatch.index - 1))) continue;
+
+                        price = parseFloat(priceMatch[1].replace(/,/g, ''));
+                        if (isNaN(price) || price <= 0 || price > 100000) continue;
+
+                        namePart = line.slice(0, priceMatch.index).trim();
+
+                        // Extract leading quantity (e.g., "2 น้ำเปล่า", "2x น้ำเปล่า", "x2 น้ำเปล่า", "*2 น้ำเปล่า")
+                        const leadQtyMatch = namePart.match(/^(?:[xX*×]\s*(\d{1,2})|(\d{1,2})\s*[xX*×]?)\s+(.+)$/);
+                        if (leadQtyMatch) {
+                            qty = parseInt(leadQtyMatch[1] || leadQtyMatch[2], 10) || 1;
+                            namePart = leadQtyMatch[3].trim();
+                        } else {
+                            // Extract trailing quantity tag in name (e.g., "น้ำเปล่า x2", "น้ำเปล่า *2", "น้ำเปล่า 2x")
+                            const trailQtyMatch = namePart.match(/^(.+?)\s+(?:[xX*×]\s*(\d{1,2})|(\d{1,2})\s*[xX*×])$/);
+                            if (trailQtyMatch) {
+                                namePart = trailQtyMatch[1].trim();
+                                qty = parseInt(trailQtyMatch[2] || trailQtyMatch[3], 10) || 1;
                             }
                         }
                     }
 
-                    if (isNaN(price)) {
-                        const intMatch = lineStr.match(/((?:\d{1,3}(?:,\d{3})+|\b\d{1,5}))(?:\.-|\s*(?:บาท|฿|THB))?$/i);
-                        if (intMatch) {
-                            const prevChar = intMatch.index > 0 ? lineStr.charAt(intMatch.index - 1) : '';
-                            if (!prevChar || !/[:\/.,\-\d]/.test(prevChar)) {
-                                const parsedInt = parseFloat(intMatch[1].replace(/,/g, ''));
-                                const hasCurrencyUnit = /(?:บาท|฿|THB|\.-)\s*$/i.test(intMatch[0]);
-                                if (!(parsedInt >= 10000 && !hasCurrencyUnit)) {
-                                    price = parsedInt;
-                                    hasDecimal = false;
-                                    namePart = lineStr.slice(0, intMatch.index);
-                                }
-                            }
-                        }
-                    }
-
-                    if (isNaN(price) || price <= 0 || price > 100000) return null;
-
-                    const cleaned = stripLeadingNoiseAndExtractQty(namePart);
-                    const finalQty = qty > 1 ? qty : cleaned.qty;
-                    if (isLikelyGarbledOcrName(cleaned.name, { price: price, hasDecimal: hasDecimal })) {
-                        return null;
-                    }
-
-                    return {
-                        name: cleaned.name,
-                        qty: finalQty,
-                        price: price,
-                        hasDecimal: hasDecimal
-                    };
-                }
-
-                for (let i = 0; i < normLines.length; i++) {
-                    const line = normLines[i];
-
-                    if (hardFooterStopRegex.test(line)) {
-                        if (parsed.length > 0) break;
-                        continue;
-                    }
-                    if (isNonMenuLine(line)) continue;
-
-                    let item = tryParseLineWithPrice(line);
-                    if (item) {
-                        parsed.push(item);
-                        lastParsedLineIndex = i;
-                        continue;
-                    }
-
-                    // Try pairing unpriced menu line with standalone decimal orphan price on next line
-                    const lineCollapsed = line.replace(/\s+/g, ' ').trim();
-                    const lineLetters = (lineCollapsed.match(/[ก-ฮA-Za-z]/g) || []).length;
-                    const looksLikeUnpricedCandidate = (
-                        lineCollapsed.length >= 2 &&
-                        lineCollapsed.length <= 48 &&
-                        lineLetters >= 2 &&
-                        !/^\d+$/.test(lineCollapsed) &&
-                        !orphanPriceRegex.test(lineCollapsed) &&
-                        !isLikelyGarbledOcrName(lineCollapsed, { price: 0, hasDecimal: false })
-                    );
-
-                    if (looksLikeUnpricedCandidate && i + 1 < normLines.length && orphanPriceRegex.test(normLines[i + 1])) {
-                        const combined = line + '   ' + normLines[i + 1];
-                        item = tryParseLineWithPrice(combined);
-                        if (item) {
-                            parsed.push(item);
-                            i++;
-                            lastParsedLineIndex = i;
-                            continue;
-                        }
-                    }
-
-                    // Try merging wrapped continuation line onto immediately preceding parsed menu item
-                    if (parsed.length > 0 && i === lastParsedLineIndex + 1 && !orphanPriceRegex.test(lineCollapsed)) {
-                        const cont = lineCollapsed
-                            .replace(/^[|│\[\]{}()'"`.,:;!~_\\/\-•–*+=<>?^]+\s*/g, '')
-                            .replace(/[-–•*.:]+$/g, '')
-                            .trim();
-                        const contLetters = (cont.match(/[ก-ฮA-Za-z]/g) || []).length;
-                        const sectionDividerRegex = /^(?:อาหาร|เครื่องดื่ม|ของหวาน|รายการ|เมนู|รวม|สรุป|food|drinks?|menu|beverages?|desserts?|subtotal|total)$/i;
-                        if (
-                            cont.length >= 2 &&
-                            cont.length <= 26 &&
-                            contLetters >= 2 &&
-                            !/^\d+\s+/.test(cont) &&
-                            !/\d$/.test(cont) &&
-                            cont.indexOf(':') === -1 &&
-                            !sectionDividerRegex.test(cont) &&
-                            !isLikelyGarbledOcrName(cont, { price: parsed[parsed.length - 1].price, hasDecimal: true })
-                        ) {
-                            const prevName = parsed[parsed.length - 1].name;
-                            const needsNoSpace = /[ก-๙]$/.test(prevName) && /^[ก-๙]/.test(cont);
-                            parsed[parsed.length - 1].name = prevName + (needsNoSpace ? '' : ' ') + cont;
-                            lastParsedLineIndex = i;
-                        }
-                    }
-                }
-
-                // Cross-line decimal consistency sanity check: drop stray low-integer symbol noise if receipt uses decimals
-                if (parsed.length >= 3) {
-                    const decCount = parsed.filter(function (it) { return it.hasDecimal; }).length;
-                    if ((decCount / parsed.length) >= 0.75) {
-                        const filtered = parsed.filter(function (it) {
-                            if (!it.hasDecimal && it.price < 5 && /[0-9!?:;()]/.test(it.name)) {
-                                return false;
-                            }
-                            return true;
+                    if (isNaN(price) || price <= 0 || price > 100000) continue;
+                    namePart = namePart
+                        .replace(/\s+/g, ' ')
+                        .replace(/^[|│\[\]{}()'"`.,:;!~_\\/\-•–*]+\s*/g, '')
+                        .replace(/[-–•*.:]+$/g, '')
+                        .trim();
+                    if (namePart.length >= 2) {
+                        parsed.push({
+                            name: namePart,
+                            qty: qty,
+                            price: price
                         });
-                        if (filtered.length > 0) {
-                            return filtered.map(function (it) {
-                                return { name: it.name, qty: it.qty, price: it.price };
-                            });
-                        }
                     }
                 }
-
-                return parsed.map(function (it) {
-                    return { name: it.name, qty: it.qty, price: it.price };
-                });
+                return parsed;
             }
 
             // --- Tab 3: Parse iOS Live Text Paste ---
