@@ -2906,9 +2906,10 @@
             </div>
             <div class="summary-modal-controls">
                 <div class="summary-ctrl-row">
-                    <div class="summary-seg" role="group" aria-label="โหมด QR พร้อมเพย์ในรูป">
+                    <div class="summary-seg" role="group" aria-label="โหมด QR พร้อมเพย์ในรูป" style="flex-wrap: wrap;">
                         <button type="button" id="sum-qr-mode-static" class="summary-seg-btn active" data-action="set-summary-qr-mode" data-qr-mode="static">QR ทั้งบิล</button>
-                        <button type="button" id="sum-qr-mode-person" class="summary-seg-btn" data-action="set-summary-qr-mode" data-qr-mode="person">ระบุยอดรายคน</button>
+                        <button type="button" id="sum-qr-mode-all" class="summary-seg-btn" data-action="set-summary-qr-mode" data-qr-mode="all-persons">QR รายคน</button>
+                        <button type="button" id="sum-qr-mode-person" class="summary-seg-btn" data-action="set-summary-qr-mode" data-qr-mode="person">เลือก 1 คน</button>
                         <button type="button" id="sum-qr-mode-none" class="summary-seg-btn" data-action="set-summary-qr-mode" data-qr-mode="none">ซ่อน QR</button>
                     </div>
                     <button type="button" id="sum-toggle-items" class="summary-opt-check" data-action="toggle-summary-img-items" aria-pressed="false">
@@ -5696,12 +5697,18 @@
                 if (hintEl) hintEl.classList.toggle('hidden', hasTarget);
 
                 const btnStatic = document.getElementById('sum-qr-mode-static');
+                const btnAll = document.getElementById('sum-qr-mode-all');
                 const btnPerson = document.getElementById('sum-qr-mode-person');
                 const btnNone = document.getElementById('sum-qr-mode-none');
+                const hasPayablePerson = summary.personTotals.some(function (p) { return p.total > 0; });
 
                 if (btnStatic) {
                     btnStatic.disabled = !hasTarget;
                     btnStatic.classList.toggle('active', hasTarget && summaryImgQrMode === 'static');
+                }
+                if (btnAll) {
+                    btnAll.disabled = !hasTarget || !hasPayablePerson;
+                    btnAll.classList.toggle('active', hasTarget && summaryImgQrMode === 'all-persons');
                 }
                 if (btnPerson) {
                     btnPerson.disabled = !hasTarget || summary.personTotals.length === 0;
@@ -5759,6 +5766,9 @@
                 const activePerson = (effectiveQrMode === 'person')
                     ? (rows.find(function (p) { return p.id === summaryImgQrPersonId; }) || rows[0] || null)
                     : null;
+                const allQrRows = (effectiveQrMode === 'all-persons')
+                    ? rows.map(function (p, idx) { return { person: p, pIdx: idx }; }).filter(function (entry) { return entry.person.total > 0; })
+                    : [];
 
                 const payNote = ((document.getElementById('payment-note-input') || {}).value || '').trim();
                 const ppRawDisplay = ((document.getElementById('promptpay-id-input') || {}).value || '').trim();
@@ -5776,7 +5786,25 @@
                 const unallocH = (items.length > 0 && unallocGapAmt > 0.01) ? 34 : 0;
 
                 const tearH = (effectiveQrMode !== 'none') ? 22 : 0;
-                const qrCardH = (effectiveQrMode !== 'none') ? 148 : 0;
+                let qrCardH = 0;
+                const gridCardW = 189;
+                const gridCardH = 192;
+                const gridColGap = 10;
+                const gridRowGap = 10;
+                const allQrHdrH = 30;
+                const allQrNoteH = payNote ? 36 : 0;
+                if (effectiveQrMode === 'all-persons') {
+                    if (allQrRows.length === 0) {
+                        qrCardH = 68;
+                    } else if (allQrRows.length === 1) {
+                        qrCardH = 148;
+                    } else {
+                        const gridRowsCount = Math.ceil(allQrRows.length / 2);
+                        qrCardH = allQrHdrH + (gridRowsCount * gridCardH) + ((gridRowsCount - 1) * gridRowGap) + allQrNoteH;
+                    }
+                } else if (effectiveQrMode !== 'none') {
+                    qrCardH = 148;
+                }
                 const payCardH = (effectiveQrMode === 'none' && payLines.length) ? (payLines.length === 2 ? 54 : 36) : 0;
                 const bottomGap = (effectiveQrMode !== 'none') ? 14 : (payLines.length ? 14 : 8);
 
@@ -5958,8 +5986,159 @@
                     y += unallocH;
                 }
 
-                // Bottom Payment Section: Layout B Side-by-Side QR Card OR Fallback Text Card
-                if (effectiveQrMode !== 'none' && ppTarget) {
+                // Bottom Payment Section: Per-Person QR Grid OR Layout B Side-by-Side QR Card OR Fallback Text Card
+                if (effectiveQrMode === 'all-persons' && ppTarget) {
+                    drawReceiptTearDivider(ctx, w, y + 7);
+                    y += tearH;
+
+                    if (allQrRows.length === 0) {
+                        lastSummaryQrPayload = '';
+                        ctx.fillStyle = '#ffffff';
+                        drawRoundedRect(ctx, 16, y, w - 32, qrCardH, 14);
+                        ctx.fill();
+                        ctx.strokeStyle = '#e5e7eb';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#6b7280';
+                        ctx.font = '600 12.5px ' + fontStack;
+                        ctx.textAlign = 'center';
+                        ctx.fillText('ยังไม่มียอดที่ต้องชำระ (0.00 ฿)', w / 2, y + 30);
+                        ctx.font = '500 11.5px ' + fontStack;
+                        ctx.fillStyle = '#9ca3af';
+                        ctx.fillText('เลือกรายการอาหารก่อนสร้าง QR รายคน', w / 2, y + 48);
+                        ctx.textAlign = 'left';
+                    } else if (allQrRows.length === 1) {
+                        const soloPerson = allQrRows[0].person;
+                        const qrPayload = buildPromptPayPayload(ppTarget.display, soloPerson.total);
+                        lastSummaryQrPayload = qrPayload || '';
+
+                        ctx.fillStyle = '#ffffff';
+                        drawRoundedRect(ctx, 16, y, w - 32, qrCardH, 14);
+                        ctx.fill();
+                        ctx.strokeStyle = '#99f6e4';
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+
+                        const qrSize = 122;
+                        const qrX = 28;
+                        const qrY = y + 13;
+                        if (qrPayload) {
+                            drawQrMatrixSharp(ctx, qrPayload, qrX, qrY, qrSize, scale);
+                        }
+
+                        const infoX = qrX + qrSize + 14;
+                        const maxInfoW = w - 28 - infoX;
+                        drawCanvasPillBadge(ctx, 'PromptPay • พร้อมเพย์', infoX, y + 16, '#0f766e', '#ffffff', null, fontStack);
+
+                        ctx.fillStyle = '#059669';
+                        ctx.font = '700 14px ' + fontStack;
+                        ctx.fillText(fitCanvasText(ctx, 'ยอด ' + soloPerson.name + ': ' + formatMoney(soloPerson.total) + ' ฿', maxInfoW), infoX, y + 56);
+
+                        ctx.fillStyle = '#111827';
+                        ctx.font = '600 12.5px ' + fontStack;
+                        ctx.fillText(fitCanvasText(ctx, 'พร้อมเพย์: ' + formatPromptPayReadable(ppTarget.display), maxInfoW), infoX, y + 76);
+
+                        if (payNote) {
+                            ctx.fillStyle = '#4b5563';
+                            ctx.font = '500 11.5px ' + fontStack;
+                            ctx.fillText(fitCanvasText(ctx, payNote, maxInfoW), infoX, y + 95);
+                            ctx.fillStyle = '#059669';
+                            ctx.font = '600 11.5px ' + fontStack;
+                            ctx.fillText('สแกนขึ้นยอดอัตโนมัติ', infoX, y + 115);
+                        } else {
+                            ctx.fillStyle = '#059669';
+                            ctx.font = '600 11.5px ' + fontStack;
+                            ctx.fillText('สแกนขึ้นยอดอัตโนมัติ', infoX, y + 98);
+                            ctx.fillStyle = '#6b7280';
+                            ctx.font = '500 11px ' + fontStack;
+                            ctx.fillText('รองรับทุกแอปธนาคารในไทย', infoX, y + 117);
+                        }
+                    } else {
+                        drawCanvasPillBadge(ctx, 'PromptPay รายคน', 16, y + 2, '#0f766e', '#ffffff', null, fontStack);
+                        ctx.fillStyle = '#525866';
+                        ctx.font = '600 11.5px ' + fontStack;
+                        ctx.textAlign = 'right';
+                        ctx.fillText(fitCanvasText(ctx, 'พร้อมเพย์: ' + formatPromptPayReadable(ppTarget.display), w - 150), w - 16, y + 17);
+                        ctx.textAlign = 'left';
+
+                        const gridTopY = y + allQrHdrH;
+                        let firstPayload = '';
+
+                        allQrRows.forEach(function (entry, idx) {
+                            const p = entry.person;
+                            const rgb = PERSON_RGB.light[entry.pIdx % PERSON_RGB.light.length];
+                            const rgbStr = rgb.join(',');
+                            const rowIdx = Math.floor(idx / 2);
+                            const colIdx = idx % 2;
+                            const isOddLast = (idx === allQrRows.length - 1) && (allQrRows.length % 2 === 1);
+                            const cardX = isOddLast
+                                ? (16 + Math.round(((w - 32) - gridCardW) / 2))
+                                : (16 + colIdx * (gridCardW + gridColGap));
+                            const cardY = gridTopY + rowIdx * (gridCardH + gridRowGap);
+
+                            ctx.fillStyle = '#ffffff';
+                            drawRoundedRect(ctx, cardX, cardY, gridCardW, gridCardH, 13);
+                            ctx.fill();
+                            ctx.strokeStyle = '#99f6e4';
+                            ctx.lineWidth = 1.2;
+                            ctx.stroke();
+
+                            // Person avatar + name
+                            ctx.fillStyle = 'rgba(' + rgbStr + ', 0.14)';
+                            ctx.beginPath();
+                            ctx.arc(cardX + 20, cardY + 18, 9.5, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = 'rgba(' + rgbStr + ', 0.35)';
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+
+                            ctx.fillStyle = 'rgb(' + rgbStr + ')';
+                            ctx.font = '700 10.5px ' + fontStack;
+                            ctx.textAlign = 'center';
+                            ctx.fillText((p.name || 'P').charAt(0), cardX + 20, cardY + 21.5);
+                            ctx.textAlign = 'left';
+
+                            ctx.fillStyle = '#111827';
+                            ctx.font = '700 12.5px ' + fontStack;
+                            ctx.fillText(fitCanvasText(ctx, p.name, gridCardW - 44), cardX + 35, cardY + 22);
+
+                            // Centered 124x124 CSS px (248x248 physical px) crisp QR
+                            const qrSize = 124;
+                            const qrX = cardX + Math.round((gridCardW - qrSize) / 2);
+                            const qrY = cardY + 33;
+                            const payload = buildPromptPayPayload(ppTarget.display, p.total);
+                            if (payload) {
+                                if (!firstPayload) firstPayload = payload;
+                                drawQrMatrixSharp(ctx, payload, qrX, qrY, qrSize, scale);
+                            }
+
+                            // Amount below QR
+                            ctx.fillStyle = '#0f766e';
+                            ctx.font = '700 14.5px ' + fontStack;
+                            ctx.textAlign = 'center';
+                            ctx.fillText(formatMoney(p.total) + ' ฿', cardX + gridCardW / 2, cardY + 178);
+                            ctx.textAlign = 'left';
+                        });
+
+                        lastSummaryQrPayload = firstPayload;
+
+                        if (payNote) {
+                            const noteY = gridTopY + Math.ceil(allQrRows.length / 2) * gridCardH + (Math.ceil(allQrRows.length / 2) - 1) * gridRowGap + 8;
+                            ctx.fillStyle = '#f0fdfa';
+                            drawRoundedRect(ctx, 16, noteY, w - 32, 28, 9);
+                            ctx.fill();
+                            ctx.strokeStyle = '#99f6e4';
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                            ctx.fillStyle = '#115e59';
+                            ctx.font = '600 11.5px ' + fontStack;
+                            ctx.textAlign = 'center';
+                            ctx.fillText(fitCanvasText(ctx, payNote, w - 56), w / 2, noteY + 18);
+                            ctx.textAlign = 'left';
+                        }
+                    }
+                } else if (effectiveQrMode !== 'none' && ppTarget) {
                     const prefillAmt = (effectiveQrMode === 'person' && activePerson && activePerson.total > 0) ? activePerson.total : 0;
                     const qrPayload = buildPromptPayPayload(ppTarget.display, prefillAmt);
                     lastSummaryQrPayload = qrPayload || '';
