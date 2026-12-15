@@ -6107,7 +6107,7 @@
 
             function downloadSummaryPng() {
                 if (!summaryImageDataUrl) return;
-                triggerDirectPngDownload(summaryImageDataUrl, 'smart-bill-summary-qr.png');
+                sharePngNativeOrFallback(summaryImageDataUrl, 'smart-bill-summary-qr.png', 'สรุปยอดหารค่าอาหาร');
             }
 
             // --- Top-Level Event Delegation ---
